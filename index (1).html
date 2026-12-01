@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verse – classic poems</title>
+<style>
+:root{--ui-bg:#fff;--ui-fg:#111;--ui-mut:#666;--ui-line:#ddd;--fs:1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ui-bg:#121212;--ui-fg:#eee;--ui-mut:#999;--ui-line:#2e2e2e;color-scheme:dark}}
+:root[data-theme="dark"]{--ui-bg:#121212;--ui-fg:#eee;--ui-mut:#999;--ui-line:#2e2e2e;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--ui-bg);color:var(--ui-fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#app{height:100%;display:flex;flex-direction:column}
+.hd{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--ui-line)}
+.logo{font:700 1.3rem Georgia,serif;margin-right:4px}
+#q{flex:1;min-width:0;border:1px solid var(--ui-line);border-radius:99px;padding:8px 14px;background:transparent;color:inherit;font:inherit;font-size:.92rem}
+.ib{border:0;background:none;color:inherit;font:inherit;font-weight:600;padding:8px 10px;border-radius:8px;cursor:pointer}
+.add{background:var(--ui-fg);color:var(--ui-bg);border-radius:99px;padding:8px 14px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 10px;border-bottom:1px solid var(--ui-line);scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--ui-line);background:none;color:inherit;font:inherit;font-size:.85rem;padding:5px 12px;border-radius:8px;cursor:pointer}
+.chip.on{background:var(--ui-fg);color:var(--ui-bg);border-color:var(--ui-fg)}
+.feed{flex:1;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;font-size:calc(1rem*var(--fs))}
+.feed::-webkit-scrollbar,.pages::-webkit-scrollbar{display:none}
+.slide{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;background:var(--bg);color:var(--fg);overflow:hidden}
+.c0{--bg:#4d2f32;--fg:#f3e6df}.c1{--bg:#733c4a;--fg:#f8e9ed}.c2{--bg:#253d40;--fg:#e3eeee}.c3{--bg:#50604f;--fg:#f4f7f3}
+.c4{--bg:#14171a;--fg:#e6e6e6}.c5{--bg:#7a4a20;--fg:#fcf0de}
+#app[data-skin="light"] .slide{--bg:#fbfbf8;--fg:#1a1a1a}
+#app[data-skin="dark"] .slide{--bg:#0e0e0f;--fg:#dcdcdc}
+.pages{height:100%;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.page{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;overflow-y:auto;padding:24px 68px 56px var(--mg,24px)}
+.in{margin:auto 0}
+.title,.body{font-family:Georgia,"Times New Roman",serif}
+#app[data-font="sans"] .title,#app[data-font="sans"] .body{font-family:system-ui,sans-serif}
+.title{font-size:1.9em;line-height:1.12;margin:0 0 .35em;font-weight:600;letter-spacing:-.015em}
+.meta{font-weight:600;margin-bottom:.6rem}
+.meta span{display:block;font-weight:400;opacity:.85;font-size:.9em}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:1.2rem}
+.tags{gap:12px}.tags button{font:inherit;font-size:.78rem;color:inherit;background:none;border:0;border-bottom:1px dotted currentColor;padding:0 1px;cursor:pointer;opacity:.7}
+.body{font-size:clamp(1.1em,3.6vw,1.5em);line-height:var(--lh,1.55);max-width:28em}
+.ln{display:block}.sp{display:block;height:.9em}
+.p0 .ln{opacity:0;transition:opacity .5s;transition-delay:calc(var(--i)*.15s + .1s)}
+.slide.on .p0 .ln{opacity:1}
+.sw{margin-top:1.4rem;font-size:.8rem;opacity:.8}
+.dots{position:absolute;left:0;right:0;bottom:16px;display:flex;justify-content:center;gap:6px;pointer-events:none}
+.dots i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.3}.dots i.cur{opacity:1}
+.rail{position:absolute;right:8px;bottom:14%;display:flex;flex-direction:column;gap:12px;align-items:center}
+.rail button{background:none;border:0;color:inherit;font:inherit;font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:5px;min-width:48px}
+.rail svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rail .liked svg,.rail .saved svg{fill:currentColor}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.empty{height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:40px;color:var(--ui-mut)}
+.cp{position:fixed;z-index:30;left:0;right:0;bottom:0;height:50dvh;background:var(--ui-bg);color:var(--ui-fg);display:flex;flex-direction:column;border-radius:14px 14px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.35);transform:translateY(105%);transition:transform .22s}
+.cp.open{transform:none}
+@media (min-width:900px){.cp{left:auto;top:0;height:100%;width:380px;border-radius:0;transform:translateX(105%)}}
+.cph{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--ui-line)}
+.cph b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cl{flex:1;overflow-y:auto;padding:6px 14px}
+.cm{padding:10px 0;border-bottom:1px solid var(--ui-line)}.cm p{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.cm small{color:var(--ui-mut)}.cm button{font:inherit;font-size:.78rem;color:var(--ui-mut);background:none;border:0;padding:0;cursor:pointer}
+.cpf{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--ui-line)}
+.cpf input{flex:1;min-width:0}
+dialog{border:0;border-radius:14px 14px 0 0;background:var(--ui-bg);color:var(--ui-fg);width:min(560px,100%);max-width:100%;margin:auto auto 0;padding:18px;font:inherit}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog h2{margin:0 0 12px;font-size:1.2rem}
+dialog input[type="text"],dialog textarea,dialog select,.cpf input{width:100%;margin-bottom:9px;padding:10px 12px;border:1px solid var(--ui-line);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:1rem}
+.cpf input{margin:0}
+dialog textarea{min-height:150px;resize:vertical}
+dialog label{display:block;margin:6px 0}
+.note{font-size:.82rem;color:var(--ui-mut);margin:6px 0 12px}
+.row{display:flex;gap:8px;justify-content:flex-end}
+.row button,.cpf button{font:inherit;font-weight:600;padding:9px 16px;border-radius:99px;border:1px solid var(--ui-line);background:none;color:inherit;cursor:pointer}
+.row .go,.cpf button{background:var(--ui-fg);color:var(--ui-bg);border-color:var(--ui-fg)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%);background:#222;color:#fff;padding:9px 16px;border-radius:8px;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50;max-width:90%}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){.p0 .ln{transition:none;opacity:1}.cp{transition:none}}
+#gate,#wel,#intro,#how{position:fixed;inset:0;z-index:60;background:var(--ui-bg);color:var(--ui-fg);display:flex;align-items:center;justify-content:center;padding:24px}
+#gate[hidden],#wel[hidden],#intro[hidden],#how[hidden]{display:none}#intro,#how{z-index:70}#gate,#wel,#intro,#how{overflow-y:auto}.gb{margin:auto}
+.gb{width:min(380px,100%)}.gb h1{font:700 2.6rem Georgia,serif;margin:0 0 6px}.gb p{color:var(--ui-mut);margin:0 0 18px}
+.gb input{width:100%;padding:11px 12px;border:1px solid var(--ui-line);border-radius:8px;background:transparent;color:inherit;font:inherit;margin-bottom:10px}
+.gb button{width:100%;font:inherit;font-weight:600;padding:11px;border-radius:99px;border:1px solid var(--ui-line);background:none;color:inherit;cursor:pointer;margin-bottom:8px}
+.gb .go{background:var(--ui-fg);color:var(--ui-bg);border-color:var(--ui-fg)}
+.hd{position:relative;z-index:45;background:var(--ui-bg)}
+.bar{position:fixed;top:0;right:0;bottom:0;width:min(280px,82%);z-index:40;background:var(--ui-bg);border-left:1px solid var(--ui-line);padding:calc(60px + env(safe-area-inset-top,0px)) 12px 16px;overflow-y:auto;box-shadow:-6px 0 24px rgba(0,0,0,.3)}
+.bar[hidden]{display:none}.br{display:flex;flex-direction:column;gap:6px}
+.br .ib{text-align:left;width:100%;padding:12px;border:1px solid var(--ui-line);border-radius:8px}
+.bar .chips{flex-direction:column;overflow:visible;padding:14px 0 0;border:0}
+.bar .chip{text-align:left;border-radius:8px;padding:10px 12px}
+.cm.rp{margin-left:18px}.cm blockquote{margin:4px 0;padding-left:8px;border-left:3px solid var(--ui-line);color:var(--ui-mut);font-style:italic}
+#cq{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--ui-line);background:none;color:var(--ui-mut);padding:8px 14px;font:inherit;font-size:.82rem;cursor:pointer}#cq[hidden]{display:none}
+.rl{display:block;width:100%;text-align:left;background:none;border:1px solid currentColor;color:inherit;font:inherit;padding:12px;border-radius:8px;margin-bottom:8px;cursor:pointer}.rl span{display:block;font-size:.8rem;opacity:.7}
+.bar h4{margin:16px 0 6px;font-size:.8rem;color:var(--ui-mut);font-weight:600}.bar details{margin-top:6px}.bar summary{cursor:pointer;font-weight:600;padding:6px 0}
+.bt{display:flex;flex-wrap:wrap;gap:6px;padding:6px 0}.bt button{font:inherit;font-size:.82rem;padding:4px 10px;border:1px solid var(--ui-line);background:none;color:inherit;border-radius:8px;cursor:pointer}
+
+.cph{position:relative}.cph::before{content:"";position:absolute;top:5px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:4px;background:var(--ui-line)}
+.cph b{flex:1;text-align:center;padding-top:6px}
+.pn{font:inherit;font-weight:600;color:inherit;background:none;border:0;border-bottom:1px dotted currentColor;padding:0;cursor:pointer}
+.ln.sel{background:color-mix(in srgb,currentColor 18%,transparent);border-radius:4px;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 18%,transparent)}
+#lp{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:25;display:flex;gap:2px;background:var(--ui-fg);color:var(--ui-bg);border-radius:99px;padding:4px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+#lp[hidden]{display:none}
+#lp button{font:inherit;font-weight:600;background:none;border:0;color:inherit;padding:9px 14px;border-radius:99px;cursor:pointer}
+#pp{position:fixed;inset:0;z-index:47;background:var(--ui-bg);color:var(--ui-fg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#pp[hidden]{display:none}
+.pph{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--ui-line)}
+.ppb{flex:1;overflow-y:auto;padding:22px 18px 48px;max-width:680px;width:100%;margin:0 auto}
+.av{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 1.6rem Georgia,serif;color:#fff;margin:0 auto 12px}
+.ppb h2{font:700 1.6rem Georgia,serif;text-align:center;margin:0 0 4px}
+.ppm{text-align:center;color:var(--ui-mut);font-size:.9rem;margin-bottom:14px}
+.pst{display:flex;justify-content:center;gap:28px;margin-bottom:16px;text-align:center}.pst b{display:block;font-size:1.15rem}.pst span{font-size:.78rem;color:var(--ui-mut)}
+.pbio p{line-height:1.6;margin:0 0 .8em}
+.ppb h3{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ui-mut);margin:22px 0 8px}
+.pc{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:1px solid var(--ui-line);border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer}
+.pc b{display:block}.pc span{display:block;color:var(--ui-mut);font-size:.85rem;margin-top:2px;font-style:italic}
+.pc em{font-style:normal;font-size:.7rem;border:1px solid var(--ui-line);border-radius:6px;padding:1px 6px;margin-left:6px;color:var(--ui-mut)}
+.inl{list-style:none;padding:0;margin:0 0 20px}.inl li{padding:9px 0;border-bottom:1px solid var(--ui-line);line-height:1.4}
+@media (max-width:899px){#app.cmo{padding-bottom:50dvh}}
+
+/* ===== v4: tab bar, panels, quieter tags, progress, share card, public comments ===== */
+.main{flex:1;min-height:0;position:relative}
+.feed{flex:none;height:100%}
+.pnl{position:absolute;inset:0;z-index:5;background:var(--ui-bg);overflow-y:auto;padding:18px 16px 28px}
+.pnl[hidden]{display:none}
+.pnl h2{font:700 1.5rem Georgia,serif;margin:0 0 4px}
+.pnl h3{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ui-mut);margin:24px 0 10px;font-weight:600}
+.pnl .sub{color:var(--ui-mut);font-size:.9rem;margin:0}
+.pnl .wide{display:block;width:100%;margin-top:14px;text-align:center;border:1px solid var(--ui-line);border-radius:12px;padding:12px}
+.pnl small{color:var(--ui-mut)}
+.potd{display:block;width:100%;text-align:left;border:0;border-radius:14px;padding:16px 18px;background:var(--bg);color:var(--fg);font:inherit;cursor:pointer}
+.potd b{display:block;font:600 1.15rem Georgia,serif}.potd span{display:block;opacity:.8;font-size:.88rem;margin-top:3px}
+#chips{display:flex;flex-direction:column;gap:8px;overflow:visible;padding:14px 0 0;border:0}
+#chips .chip{text-align:left;padding:12px 14px;border-radius:12px;font-size:.95rem}
+.tabs{display:flex;border-top:1px solid var(--ui-line);background:var(--ui-bg);position:relative;z-index:35}
+.tabs button{flex:1;background:none;border:0;color:var(--ui-mut);font:inherit;font-size:.7rem;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 9px;cursor:pointer}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current="page"]{color:var(--ui-fg);font-weight:600}
+#app.cmo .tabs{display:none}
+#lp{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.toast{bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
+/* quieter tags */
+.tags{gap:0 10px;margin-bottom:1.1rem}
+.tags button{font-size:.74rem;letter-spacing:.05em;border:0;opacity:.8;padding:2px 0}
+.tags button+button::before{content:"\00b7";margin-right:10px}
+.tags button:hover{opacity:1}
+/* reading progress for longer poems */
+.prog{position:absolute;left:0;right:0;bottom:0;height:3px;background:color-mix(in srgb,currentColor 14%,transparent);pointer-events:none}
+.prog i{display:block;height:100%;background:currentColor;opacity:.55;transition:width .25s}
+.pgn{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:.72rem;opacity:.8;pointer-events:none;letter-spacing:.04em}
+/* poet source line */
+.src{font-size:.8rem;color:var(--ui-mut);margin-top:8px}.src a{color:inherit}
+.bt button small{color:var(--ui-mut)}
+/* share card dialog */
+#cdlg{max-height:94dvh;overflow-y:auto}
+#cdCv{display:block;max-width:100%;max-height:30dvh;width:auto;height:auto;margin:0 auto 12px;border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,.35)}
+#cdlg textarea{min-height:64px}#cdlg .row button{padding:9px 13px}#cdlg label{margin:4px 0}
+.two{display:flex;gap:8px}.two label{flex:1;margin:6px 0}
+#cdlg .row{flex-wrap:wrap}#cdCopy{margin-right:auto}
+/* public comments */
+.cm .acts{display:flex;gap:16px;align-items:center;margin-top:4px}
+.cm .lk{display:inline-flex;align-items:center;gap:4px}
+.cm .lk svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cm .lk.on{color:#e0245e}.cm .lk.on svg{fill:currentColor}
+
+/* ===== v5: account page, Discover lists, reports ===== */
+#lst{position:fixed;inset:0;z-index:46;background:var(--ui-bg);color:var(--ui-fg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+#lst[hidden]{display:none}
+#lstQ{width:100%;margin:0 0 12px;padding:10px 14px;border:1px solid var(--ui-line);border-radius:99px;background:transparent;color:inherit;font:inherit}
+.rowbtn{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:1px solid var(--ui-line);border-radius:12px;padding:14px;margin-bottom:8px;cursor:pointer}
+.rowbtn b{display:block}.rowbtn small{display:block;margin-top:2px}.rowbtn i{font-style:normal;color:var(--ui-mut);font-size:1.4rem}
+.nmrow{display:flex;gap:8px;margin-top:8px}
+.nmrow input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--ui-line);border-radius:8px;background:transparent;color:inherit;font:inherit}
+.nmrow button{padding:10px 18px;border-radius:99px;border:1px solid var(--ui-fg);background:var(--ui-fg);color:var(--ui-bg);font:inherit;font-weight:600;cursor:pointer}
+#acp h2,#acp .ctr{text-align:center}
+#acp .av{margin-top:6px}
+#acMsg{min-height:1.4em;margin-top:6px}
+.pnl .ok{color:#2e8b57}
+.pnl .danger{color:#c0392b;border-color:#c0392b}
+</style>
+</head>
+<body>
+<div id="app" data-skin="colour" data-font="serif">
+  <header class="hd">
+    <span class="logo">Verse</span>
+    <input id="q" type="search" placeholder="Search poems, poets, moods" aria-label="Search poems"><button class="ib" id="mn" aria-label="Menu" aria-expanded="false" aria-controls="bar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </header>
+  <div class="bar" id="bar" hidden><h4>Tools</h4><div class="br"><button class="ib" id="aa">Reading settings</button><button class="ib" id="up">Upload a poem</button><button class="ib" id="hw">How Verse works</button></div></div>
+  <div class="main" id="main">
+    <div class="feed" id="feed" tabindex="0" aria-label="Poems"></div>
+    <section class="pnl" id="dsc" hidden aria-label="Discover"><h2>Discover</h2><p class="sub">Find your next poem by mood or by poet.</p><h3>Poem of the day</h3><div id="potd"></div><div id="browse"></div><button class="ib wide" id="rnd">Surprise me with a random poem</button></section>
+    <section class="pnl" id="lib" hidden aria-label="Library"><h2>Library</h2><p class="sub">Your liked poems, shelves and uploads.</p><nav class="chips" id="chips" aria-label="Shelves"></nav><button class="ib wide" id="upL">Upload a poem</button></section>
+    <section class="pnl" id="acp" hidden aria-label="Account">
+      <div class="av" id="acAv" aria-hidden="true"></div>
+      <h2 id="acName"></h2>
+      <p class="sub ctr" id="acWho"></p>
+      <div class="pst" id="acSt" style="margin-top:14px"></div>
+      <div id="acNmBox"><h3>Your name</h3><p class="sub">This name appears on your public comments. Please don’t use your email address.</p>
+        <div class="nmrow"><input type="text" id="acIn" maxlength="30" placeholder="Your name" aria-label="Your name" autocomplete="nickname"><button id="acSv">Save</button></div></div>
+      <p class="sub" id="acMsg" role="status"></p>
+      <h3>Tools</h3>
+      <button class="rowbtn" id="aa2"><span><b>Reading settings</b><small>Text size, background, typeface</small></span><i aria-hidden="true">›</i></button>
+      <button class="rowbtn" id="upA"><span><b>Upload a poem</b><small>Private to you</small></span><i aria-hidden="true">›</i></button>
+      <button class="rowbtn" id="hwA"><span><b>How Verse works</b></span><i aria-hidden="true">›</i></button>
+      <h3>Saving</h3>
+      <p class="sub" id="acSy"></p>
+      <button class="ib wide" id="acOut">Sign out</button>
+      <button class="ib wide danger" id="acDel" hidden>Delete my saved data and comments</button>
+    </section>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Main">
+    <button data-t="home" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg><span>Home</span></button>
+    <button data-t="discover"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Discover</span></button>
+    <button data-t="library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM11 4h4v16h-4z"/><path d="M17.2 5.2l3.4.9-3.8 14-3.4-.9z"/></svg><span>Library</span></button>
+    <button data-t="account" id="ac"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.7"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg><span id="acl">Account</span></button>
+  </nav>
+</div>
+
+<aside class="cp" id="cp" role="dialog" aria-modal="true" aria-labelledby="cpt" inert>
+  <div class="cph"><span style="width:40px" aria-hidden="true"></span><b id="cpt">Comments</b><button class="ib" id="cpx" aria-label="Close comments"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="cl"></div>
+  <button id="cq" hidden></button><div class="cpf"><input id="ci" type="text" maxlength="500" placeholder="Add a comment" aria-label="Add a comment"><button id="cpost">Post</button></div>
+</aside>
+
+<dialog id="ud" aria-labelledby="udT">
+  <h2 id="udT">Upload a poem</h2>
+  <input type="text" id="uT" placeholder="Title" maxlength="80">
+  <input type="text" id="uA" placeholder="Author" maxlength="60">
+  <input type="text" id="uY" placeholder="Year written (optional)" maxlength="20">
+  <input type="text" id="uG" placeholder="Tags, separated by commas" maxlength="80">
+  <textarea id="uB" placeholder="Paste the poem here. Leave a blank line between stanzas." maxlength="6000"></textarea>
+  <label>Or load a .txt file (up to 400 KB) <input type="file" id="uF" accept=".txt,text/plain"></label>
+  <p class="note">For many poems in one file, separate them with a line of ==== and start each with Title:, Author:, Year: and Tags: lines. Upload only poems you wrote or that are in the public domain. Poems stay in this browser.</p>
+  <div class="row"><button id="uC">Cancel</button><button class="go" id="uP">Add poem</button></div>
+</dialog>
+
+<dialog id="shd" aria-labelledby="shdT">
+  <h2 id="shdT">Shelves</h2>
+  <div id="shl"></div>
+  <input type="text" id="shN" placeholder="New shelf name" maxlength="30" style="margin-top:10px">
+  <div class="row"><button id="shA">Create shelf</button><button class="go" id="shC">Done</button></div>
+</dialog>
+
+<dialog id="sd" aria-labelledby="sdT">
+  <h2 id="sdT">Reading settings</h2>
+  <label>Text size <input type="range" id="sSz" min="0.9" max="1.7" step="0.1" style="width:100%"></label>
+  <label>Background <select id="sSk"><option value="colour">Poem colours</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+  <label>Typeface <select id="sFo"><option value="serif">Serif</option><option value="sans">Sans-serif</option></select></label>
+  <label>Line spacing <input type="range" id="sLh" min="1.3" max="2" step="0.1" style="width:100%"></label><label>Margins <input type="range" id="sMg" min="12" max="56" step="4" style="width:100%"></label><label>Name on comments <input type="text" id="sNm" maxlength="30" placeholder="Your name"></label>
+  <div class="row"><button id="sSw" style="margin-right:auto">Switch profile</button><button class="go" id="sX">Done</button></div>
+</dialog>
+<div id="lp" hidden><button id="lpb">Comment</button><button id="lps">Share line</button><button id="lpx" aria-label="Cancel">✕</button></div>
+<div id="lst" hidden role="dialog" aria-modal="true" aria-labelledby="lstT"><div class="pph"><button class="ib" id="lstx" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b id="lstT">Poets</b></div><div class="ppb"><input type="search" id="lstQ" aria-label="Filter the list"><div id="lstB"></div></div></div>
+<div id="pp" hidden role="dialog" aria-modal="true" aria-labelledby="ppN"><div class="pph"><button class="ib" id="ppx" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><b>Poet</b></div><div class="ppb" id="ppb"></div></div>
+<div id="intro" hidden role="dialog" aria-modal="true" aria-labelledby="inT"><div class="gb"><h1 id="inT" style="font-size:2.1rem">Welcome to Verse</h1><p>A place to read poetry the way you scroll your feed: one poem at a time, made to be felt, saved and talked about.</p>
+
+<button class="go" id="inGo">Get started</button></div></div>
+<div id="how" hidden role="dialog" aria-modal="true" aria-labelledby="hwT"><div class="gb"><h1 id="hwT" style="font-size:1.8rem">How Verse works</h1><ul class="inl"><li><b>Moving between poems:</b> scroll up or down to go to the next poem. Swipe left or right to read the next page of a longer poem.</li><li><b>Like:</b> tap Like on a poem you enjoyed.</li><li><b>Shelves:</b> tap Shelf to save a poem. Your shelves, likes and uploads live in Library at the bottom of the screen.</li><li><b>Share a picture:</b> tap Share to turn a poem, a stanza or a single line into a picture you can post on WhatsApp or Instagram. To share one line, tap it, then tap “Share line”.</li><li><b>Bottom bar:</b> Home is your feed. Discover helps you find poems by mood or poet. Library holds your saved poems. Account is your sign-in.</li><li><b>Comments:</b> tap Comment to read what others think, reply, and like comments. Comments are public and you need an account to write one. To comment on one line, tap the line, then tap “Comment”.</li><li><b>Poets:</b> tap a poet’s name to read about them and see their other poems.</li><li><b>Search:</b> use the search box at the top to find poems by title, poet or theme.</li><li><b>Your own poems:</b> open Library (or the menu) and choose Upload a poem.</li><li><b>Your account:</b> tap Account at the bottom to see your details or sign out.</li></ul><button class="go" id="hwX">Close</button></div></div>
+<div id="wel" hidden role="dialog" aria-modal="true" aria-labelledby="welT"><div class="gb"><h1 id="welT" style="font-size:2rem"></h1><p id="welP"></p><button class="go" id="welGo"></button><button id="welTop" hidden>Start from the top</button></div></div>
+<div id="gate" hidden><div class="gb"><h1>Verse</h1><p>Classic poems to scroll. Sign in to keep your likes, shelves, notes and uploads on your own account, or look around as a guest (guest activity is cleared when you close the tab).</p>
+<div id="gAcc" hidden>
+<input id="gE" type="email" autocomplete="email" placeholder="Email" aria-label="Email">
+<input id="gW" type="password" autocomplete="current-password" minlength="8" placeholder="Password (8+ characters)" aria-label="Password">
+<button class="go" id="gIn">Sign in</button><button id="gUp">Create account</button><button id="gMl">Email me a login link instead</button>
+<p id="gSt" role="status" style="font-size:.85rem;min-height:1.2em"></p></div>
+<div id="gLegacy"><input id="gN" type="text" maxlength="20" placeholder="Pick a username" aria-label="Username"><button class="go" id="gM">Create profile</button><div id="gL"></div></div>
+<div id="gCfgBox" hidden><input id="gU" type="url" placeholder="Project URL (https://xxxx.supabase.co)" aria-label="Supabase project URL"><input id="gK" type="text" placeholder="anon public key" aria-label="Supabase anon key"><button class="go" id="gCs">Save and connect</button></div>
+<button id="gCfg" hidden>Set up accounts</button>
+<button id="gG">Continue as guest</button><p id="gNote" style="font-size:.8rem">Profiles are saved on this device only and have no password.</p></div></div>
+<dialog id="cdlg" aria-labelledby="cdT">
+  <h2 id="cdT">Share as a picture</h2>
+  <canvas id="cdCv" aria-label="Preview of the poem card"></canvas>
+  <label>What to show <select id="cdSel"></select></label>
+  <textarea id="cdTxt" maxlength="600" aria-label="Text on the card"></textarea>
+  <div class="two"><label>Look <select id="cdLook"><option value="colour">Poem colour</option><option value="dusk">Dusk</option><option value="paper">Paper</option><option value="ink">Ink</option></select></label>
+  <label>Size <select id="cdSize"><option value="story">Story 9:16</option><option value="post">Post 4:5</option><option value="square">Square 1:1</option></select></label></div>
+  <p class="note" style="margin:4px 0 8px">Edit the text to pick just the lines you want.</p>
+  <div class="row"><button id="cdCopy">Copy</button><button id="cdClose">Close</button><button id="cdSave">Save</button><button class="go" id="cdShare">Share</button></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script>
+const POEMS=[
+{id:"dick-pain",title:"After great pain, a formal feeling comes",by:"Emily Dickinson",year:"c. 1862",tags:["sorrow","grief","numbness"],pages:[
+"After great pain, a formal feeling comes —\nThe Nerves sit ceremonious, like Tombs —\nThe stiff Heart questions ‘was it He, that bore,’\nAnd ‘Yesterday, or Centuries before’?",
+"The Feet, mechanical, go round —\nA Wooden way\nOf Ground, or Air, or Ought —\nRegardless grown,\nA Quartz contentment, like a stone —",
+"This is the Hour of Lead —\nRemembered, if outlived,\nAs Freezing persons, recollect the Snow —\nFirst — Chill — then Stupor — then the letting go —"]},
+{id:"clare-iam",title:"I Am",by:"John Clare",year:"c. 1844",tags:["loneliness","despair","sad"],pages:[
+"I am—yet what I am, none cares or knows;\nMy friends forsake me like a memory lost:—\nI am the self-consumer of my woes;\nThey rise and vanish in oblivious host,\nLike shadows in love-frenzied stifled throes\nAnd yet I am, and live—like vapours tossed",
+"Into the nothingness of scorn and noise,\nInto the living sea of waking dreams,\nWhere there is neither sense of life nor joys,\nBut the vast shipwreck of my life’s esteems;\nAnd e’en the dearest—that I loved the best—\nAre strange—nay, rather, stranger than the rest.",
+"I long for scenes where man hath never trod\nA place where woman never smiled or wept\nThere to abide with my Creator, God,\nAnd sleep as I in childhood sweetly slept,\nFull of high thoughts, unborn. So let me lie,—\nThe grass below; above, the vaulted sky."]},
+{id:"shelley-ozy",title:"Ozymandias",by:"Percy Bysshe Shelley",year:"1817",tags:["impermanence","power","ruin"],pages:[
+"I met a traveller from an antique land,\nWho said—“Two vast and trunkless legs of stone\nStand in the desert. . . . Near them, on the sand,\nHalf sunk a shattered visage lies, whose frown,",
+"And wrinkled lip, and sneer of cold command,\nTell that its sculptor well those passions read\nWhich yet survive, stamped on these lifeless things,\nThe hand that mocked them, and the heart that fed;",
+"And on the pedestal, these words appear:\nMy name is Ozymandias, King of Kings;\nLook on my Works, ye Mighty, and despair!\nNothing beside remains. Round the decay\nOf that colossal Wreck, boundless and bare\nThe lone and level sands stretch far away.”"]},
+{id:"keats-fears",title:"When I Have Fears That I May Cease to Be",by:"John Keats",year:"1818",tags:["mortality","longing","fear"],pages:[
+"When I have fears that I may cease to be\nBefore my pen has gleaned my teeming brain,\nBefore high-piled books, in charactery,\nHold like rich garners the full ripened grain;",
+"When I behold, upon the night’s starred face,\nHuge cloudy symbols of a high romance,\nAnd think that I may never live to trace\nTheir shadows, with the magic hand of chance;",
+"And when I feel, fair creature of an hour,\nThat I shall never look upon thee more,\nNever have relish in the faery power\nOf unreflecting love—then on the shore\nOf the wide world I stand alone, and think\nTill love and fame to nothingness do sink."]},
+{id:"ross-remember",title:"Remember",by:"Christina Rossetti",year:"1849",tags:["grief","love","loss"],pages:[
+"Remember me when I am gone away,\nGone far away into the silent land;\nWhen you can no more hold me by the hand,\nNor I half turn to go yet turning stay.",
+"Remember me when no more day by day\nYou tell me of our future that you planned:\nOnly remember me; you understand\nIt will be late to counsel then or pray.",
+"Yet if you should forget me for a while\nAnd afterwards remember, do not grieve:\nFor if the darkness and corruption leave\nA vestige of the thoughts that once I had,\nBetter by far you should forget and smile\nThan that you should remember and be sad."]},
+{id:"poe-dream",title:"A Dream Within a Dream",by:"Edgar Allan Poe",year:"1849",tags:["sad","time","illusion"],pages:[
+"Take this kiss upon the brow!\nAnd, in parting from you now,\nThus much let me avow—\nYou are not wrong, who deem\nThat my days have been a dream;",
+"Yet if hope has flown away\nIn a night, or in a day,\nIn a vision, or in none,\nIs it therefore the less gone?\nAll that we see or seem\nIs but a dream within a dream.",
+"I stand amid the roar\nOf a surf-tormented shore,\nAnd I hold within my hand\nGrains of the golden sand—\nHow few! yet how they creep\nThrough my fingers to the deep,\nWhile I weep—while I weep!",
+"O God! can I not grasp\nThem with a tighter clasp?\nO God! can I not save\nOne from the pitiless wave?\nIs all that we see or seem\nBut a dream within a dream?"]},
+{id:"dick-hope",title:"“Hope” is the thing with feathers",by:"Emily Dickinson",year:"c. 1861",tags:["hope","resilience","comfort"],pages:[
+"“Hope” is the thing with feathers —\nThat perches in the soul —\nAnd sings the tune without the words —\nAnd never stops — at all —",
+"And sweetest — in the Gale — is heard —\nAnd sore must be the storm —\nThat could abash the little Bird\nThat kept so many warm —",
+"I’ve heard it in the chillest land —\nAnd on the strangest Sea —\nYet — never — in Extremity,\nIt asked a crumb — of me."]},
+{id:"tenn-bar",title:"Crossing the Bar",by:"Alfred, Lord Tennyson",year:"1889",tags:["death","peace","farewell"],pages:[
+"Sunset and evening star,\nAnd one clear call for me!\nAnd may there be no moaning of the bar,\nWhen I put out to sea,",
+"But such a tide as moving seems asleep,\nToo full for sound and foam,\nWhen that which drew from out the boundless deep\nTurns again home.",
+"Twilight and evening bell,\nAnd after that the dark!\nAnd may there be no sadness of farewell,\nWhen I embark;",
+"For tho’ from out our bourne of Time and Place\nThe flood may bear me far,\nI hope to see my Pilot face to face\nWhen I have crost the bar."]},
+{id:"blake-poison",title:"A Poison Tree",by:"William Blake",year:"1794",tags:["anger","resentment","betrayal"],pages:[
+"I was angry with my friend;\nI told my wrath, my wrath did end.\nI was angry with my foe:\nI told it not, my wrath did grow.",
+"And I waterd it in fears,\nNight & morning with my tears:\nAnd I sunned it with smiles,\nAnd with soft deceitful wiles.",
+"And it grew both day and night.\nTill it bore an apple bright.\nAnd my foe beheld it shine,\nAnd he knew that it was mine.",
+"And into my garden stole,\nWhen the night had veild the pole;\nIn the morning glad I see;\nMy foe outstretched beneath the tree."]},
+{id:"dick-death",title:"Because I could not stop for Death",by:"Emily Dickinson",year:"c. 1863",tags:["death","eternity","calm"],pages:[
+"Because I could not stop for Death –\nHe kindly stopped for me –\nThe Carriage held but just Ourselves –\nAnd Immortality.",
+"We slowly drove – He knew no haste\nAnd I had put away\nMy labor and my leisure too,\nFor His Civility –",
+"We passed the School, where Children strove\nAt Recess – in the Ring –\nWe passed the Fields of Gazing Grain –\nWe passed the Setting Sun –",
+"Or rather – He passed Us –\nThe Dews drew quivering and Chill –\nFor only Gossamer, my Gown –\nMy Tippet – only Tulle –",
+"We paused before a House that seemed\nA Swelling of the Ground –\nThe Roof was scarcely visible –\nThe Cornice – in the Ground –",
+"Since then – ’tis Centuries – and yet\nFeels shorter than the Day\nI first surmised the Horses’ Heads\nWere toward Eternity –"]},
+{id:"shak-30",title:"Sonnet 30: When to the sessions of sweet silent thought",by:"William Shakespeare",year:"published 1609",tags:["grief","memory","friendship"],pages:[
+"When to the sessions of sweet silent thought\nI summon up remembrance of things past,\nI sigh the lack of many a thing I sought,\nAnd with old woes new wail my dear time’s waste:",
+"Then can I drown an eye, unused to flow,\nFor precious friends hid in death’s dateless night,\nAnd weep afresh love’s long since cancelled woe,\nAnd moan the expense of many a vanished sight.",
+"Then can I grieve at grievances foregone,\nAnd heavily from woe to woe tell o’er\nThe sad account of fore-bemoaned moan,\nWhich I new pay as if not paid before.",
+"But if the while I think on thee, dear friend,\nAll losses are restored and sorrows end."]},
+{id:"wordsworth-cloud",title:"I Wandered Lonely as a Cloud",by:"William Wordsworth",year:"1804",tags:["joy","nature","solitude"],pages:[
+"I wandered lonely as a cloud\nThat floats on high o’er vales and hills,\nWhen all at once I saw a crowd,\nA host, of golden daffodils;\nBeside the lake, beneath the trees,\nFluttering and dancing in the breeze.",
+"Continuous as the stars that shine\nAnd twinkle on the milky way,\nThey stretched in never-ending line\nAlong the margin of a bay:\nTen thousand saw I at a glance,\nTossing their heads in sprightly dance.",
+"The waves beside them danced; but they\nOut-did the sparkling waves in glee:\nA poet could not but be gay,\nIn such a jocund company:\nI gazed—and gazed—but little thought\nWhat wealth the show to me had brought:",
+"For oft, when on my couch I lie\nIn vacant or in pensive mood,\nThey flash upon that inward eye\nWhich is the bliss of solitude;\nAnd then my heart with pleasure fills,\nAnd dances with the daffodils."]}
+];
+POEMS.push(...[{"id": "frost-fire", "title": "Fire and Ice", "by": "Robert Frost", "year": "1920", "tags": ["sad", "ruin", "desire"], "pages": ["Some say the world will end in fire,\nSome say in ice.\nFrom what I’ve tasted of desire\nI hold with those who favor fire.\nBut if it had to perish twice,\nI think I know enough of hate\nTo say that for destruction ice\nIs also great", "And would suffice."]}, {"id": "frost-woods", "title": "Stopping by Woods on a Snowy Evening", "by": "Robert Frost", "year": "1922", "tags": ["calm", "duty", "nature"], "pages": ["Whose woods these are I think I know.\nHis house is in the village though;\nHe will not see me stopping here\nTo watch his woods fill up with snow.\n\nMy little horse must think it queer\nTo stop without a farmhouse near\nBetween the woods and frozen lake\nThe darkest evening of the year.", "He gives his harness bells a shake\nTo ask if there is some mistake.\nThe only other sound’s the sweep\nOf easy wind and downy flake.\n\nThe woods are lovely, dark and deep,\nBut I have promises to keep,\nAnd miles to go before I sleep,\nAnd miles to go before I sleep."]}, {"id": "frost-gold", "title": "Nothing Gold Can Stay", "by": "Robert Frost", "year": "1923", "tags": ["loss", "time", "nature"], "pages": ["Nature’s first green is gold,\nHer hardest hue to hold.\nHer early leaf’s a flower;\nBut only so an hour.\nThen leaf subsides to leaf.\nSo Eden sank to grief,\nSo dawn goes down to day.\nNothing gold can stay."]}, {"id": "frost-road", "title": "The Road Not Taken", "by": "Robert Frost", "year": "1915", "tags": ["choice", "regret", "reflection"], "pages": ["Two roads diverged in a yellow wood,\nAnd sorry I could not travel both\nAnd be one traveler, long I stood\nAnd looked down one as far as I could\nTo where it bent in the undergrowth;", "Then took the other, as just as fair,\nAnd having perhaps the better claim,\nBecause it was grassy and wanted wear;\nThough as for that the passing there\nHad worn them really about the same,", "And both that morning equally lay\nIn leaves no step had trodden black.\nOh, I kept the first for another day!\nYet knowing how way leads on to way,\nI doubted if I should ever come back.", "I shall be telling this with a sigh\nSomewhere ages and ages hence:\nTwo roads diverged in a wood, and I—\nI took the one less traveled by,\nAnd that has made all the difference."]}, {"id": "hughes-dreams", "title": "Dreams", "by": "Langston Hughes", "year": "1923", "tags": ["hope", "dreams", "short"], "pages": ["Hold fast to dreams\nFor if dreams die\nLife is a broken-winged bird\nThat cannot fly.\n\nHold fast to dreams\nFor when dreams go\nLife is a barren field\nFrozen with snow."]}, {"id": "hughes-rivers", "title": "The Negro Speaks of Rivers", "by": "Langston Hughes", "year": "1920", "tags": ["heritage", "time", "pride"], "pages": ["I’ve known rivers:\nI’ve known rivers ancient as the world and older than the\nflow of human blood in human veins.\nMy soul has grown deep like the rivers.", "I bathed in the Euphrates when dawns were young.\nI built my hut near the Congo and it lulled me to sleep.\nI looked upon the Nile and raised the pyramids above it.\nI heard the singing of the Mississippi when Abe Lincoln\nwent down to New Orleans, and I’ve seen its muddy\nbosom turn all golden in the sunset.\n\nI’ve known rivers:\nAncient, dusky rivers.", "My soul has grown deep like the rivers."]}, {"id": "hughes-mother", "title": "Mother to Son", "by": "Langston Hughes", "year": "1922", "tags": ["resilience", "family", "hope"], "pages": ["Well, son, I’ll tell you:\nLife for me ain’t been no crystal stair.\nIt’s had tacks in it,\nAnd splinters,\nAnd boards torn up,\nAnd places with no carpet on the floor—\nBare.\nBut all the time", "I’se been a-climbin’ on,\nAnd reachin’ landin’s,\nAnd turnin’ corners,\nAnd sometimes goin’ in the dark\nWhere there ain’t been no light.\nSo boy, don’t you turn back.\nDon’t you set down on the steps\n’Cause you finds it’s kinder hard.", "Don’t you fall now—\nFor I’se still goin’, honey,\nI’se still climbin’,\nAnd life for me ain’t been no crystal stair."]}, {"id": "dunbar-mask", "title": "We Wear the Mask", "by": "Paul Laurence Dunbar", "year": "1895", "tags": ["pain", "hidden", "sad"], "pages": ["We wear the mask that grins and lies,\nIt hides our cheeks and shades our eyes,—\nThis debt we pay to human guile;\nWith torn and bleeding hearts we smile,\nAnd mouth with myriad subtleties.", "Why should the world be overwise,\nIn counting all our tears and sighs?\nNay, let them only see us, while\nWe wear the mask.", "We smile, but, O great Christ, our cries\nTo thee from tortured souls arise.\nWe sing, but oh the clay is vile\nBeneath our feet, and long the mile;\nBut let the world dream otherwise,\nWe wear the mask!"]}, {"id": "pound-metro", "title": "In a Station of the Metro", "by": "Ezra Pound", "year": "1913", "tags": ["short", "city", "image"], "pages": ["The apparition of these faces in the crowd;\nPetals on a wet, black bough."]}, {"id": "williams-wheel", "title": "The Red Wheelbarrow", "by": "William Carlos Williams", "year": "1923", "tags": ["short", "image", "calm"], "pages": ["so much depends\nupon\n\na red wheel\nbarrow\n\nglazed with rain\nwater\n\nbeside the white\nchickens."]}, {"id": "burns-rose", "title": "A Red, Red Rose", "by": "Robert Burns", "year": "1794", "tags": ["love", "devotion", "romance"], "pages": ["O my Luve is like a red, red rose\nThat’s newly sprung in June;\nO my Luve is like the melody\nThat’s sweetly play’d in tune.\n\nAs fair art thou, my bonnie lass,\nSo deep in luve am I;\nAnd I will luve thee still, my dear,\nTill a’ the seas gang dry.", "Till a’ the seas gang dry, my dear,\nAnd the rocks melt wi’ the sun;\nI will luve thee still, my dear,\nWhile the sands o’ life shall run.\n\nAnd fare thee weel, my only Luve!\nAnd fare thee weel awhile!\nAnd I will come again, my Luve,\nTho’ it were ten thousand mile."]}, {"id": "shak-18", "title": "Sonnet 18: Shall I compare thee to a summer’s day?", "by": "William Shakespeare", "year": "published 1609", "tags": ["love", "beauty", "romance"], "pages": ["Shall I compare thee to a summer’s day?\nThou art more lovely and more temperate:\nRough winds do shake the darling buds of May,\nAnd summer’s lease hath all too short a date;\nSometime too hot the eye of heaven shines,\nAnd often is his gold complexion dimm’d;\nAnd every fair from fair sometime declines,\nBy chance or nature’s changing course untrimm’d;", "But thy eternal summer shall not fade,\nNor lose possession of that fair thou ow’st;\nNor shall death brag thou wander’st in his shade,\nWhen in eternal lines to time thou grow’st:\nSo long as men can breathe or eyes can see,\nSo long lives this, and this gives life to thee."]}, {"id": "shak-116", "title": "Sonnet 116: Let me not to the marriage of true minds", "by": "William Shakespeare", "year": "published 1609", "tags": ["love", "devotion", "constancy"], "pages": ["Let me not to the marriage of true minds\nAdmit impediments. Love is not love\nWhich alters when it alteration finds,\nOr bends with the remover to remove:\nO no! it is an ever-fixed mark\nThat looks on tempests and is never shaken;\nIt is the star to every wandering bark,\nWhose worth’s unknown, although his height be taken.", "Love’s not Time’s fool, though rosy lips and cheeks\nWithin his bending sickle’s compass come:\nLove alters not with his brief hours and weeks,\nBut bears it out even to the edge of doom.\nIf this be error and upon me proved,\nI never writ, nor no man ever loved."]}, {"id": "henley-invictus", "title": "Invictus", "by": "William Ernest Henley", "year": "1875", "tags": ["courage", "resilience", "defiance"], "pages": ["Out of the night that covers me,\nBlack as the pit from pole to pole,\nI thank whatever gods may be\nFor my unconquerable soul.\n\nIn the fell clutch of circumstance\nI have not winced nor cried aloud.\nUnder the bludgeonings of chance\nMy head is bloody, but unbowed.", "Beyond this place of wrath and tears\nLooms but the Horror of the shade,\nAnd yet the menace of the years\nFinds, and shall find, me unafraid.\n\nIt matters not how strait the gate,\nHow charged with punishments the scroll,\nI am the master of my fate,\nI am the captain of my soul."]}, {"id": "yeats-old", "title": "When You Are Old", "by": "W. B. Yeats", "year": "1892", "tags": ["love", "regret", "longing"], "pages": ["When you are old and grey and full of sleep,\nAnd nodding by the fire, take down this book,\nAnd slowly read, and dream of the soft look\nYour eyes had once, and of their shadows deep;\n\nHow many loved your moments of glad grace,\nAnd loved your beauty with love false or true,\nBut one man loved the pilgrim Soul in you,\nAnd loved the sorrows of your changing face;", "And bending down beside the glowing bars,\nMurmur, a little sadly, how Love fled\nAnd paced upon the mountains overhead\nAnd hid his face amid a crowd of stars."]}, {"id": "yeats-inn", "title": "The Lake Isle of Innisfree", "by": "W. B. Yeats", "year": "1888", "tags": ["peace", "nature", "longing"], "pages": ["I will arise and go now, and go to Innisfree,\nAnd a small cabin build there, of clay and wattles made:\nNine bean-rows will I have there, a hive for the honey-bee,\nAnd live alone in the bee-loud glade.\n\nAnd I shall have some peace there, for peace comes dropping slow,\nDropping from the veils of the morning to where the cricket sings;\nThere midnight’s all a glimmer, and noon a purple glow,\nAnd evening full of the linnet’s wings.", "I will arise and go now, for always night and day\nI hear lake water lapping with low sounds by the shore;\nWhile I stand on the roadway, or on the pavements grey,\nI hear it in the deep heart’s core."]}, {"id": "yeats-second", "title": "The Second Coming", "by": "W. B. Yeats", "year": "1919", "tags": ["chaos", "fear", "existential"], "pages": ["Turning and turning in the widening gyre\nThe falcon cannot hear the falconer;\nThings fall apart; the centre cannot hold;\nMere anarchy is loosed upon the world,\nThe blood-dimmed tide is loosed, and everywhere\nThe ceremony of innocence is drowned;\nThe best lack all conviction, while the worst\nAre full of passionate intensity.", "Surely some revelation is at hand;\nSurely the Second Coming is at hand.\nThe Second Coming! Hardly are those words out\nWhen a vast image out of Spiritus Mundi\nTroubles my sight: somewhere in sands of the desert\nA shape with lion body and the head of a man,\nA gaze blank and pitiless as the sun,\nIs moving its slow thighs, while all about it", "Reel shadows of the indignant desert birds.\nThe darkness drops again; but now I know\nThat twenty centuries of stony sleep\nWere vexed to nightmare by a rocking cradle,\nAnd what rough beast, its hour come round at last,\nSlouches towards Bethlehem to be born?"]}, {"id": "hardy-neutral", "title": "Neutral Tones", "by": "Thomas Hardy", "year": "1867", "tags": ["heartbreak", "sad", "bitterness"], "pages": ["We stood by a pond that winter day,\nAnd the sun was white, as though chidden of God,\nAnd a few leaves lay on the starving sod;\n—They had fallen from an ash, and were gray.\n\nYour eyes on me were as eyes that rove\nOver tedious riddles of years ago;\nAnd some words played between us to and fro\nOn which lost the more by our love.", "The smile on your mouth was the deadest thing\nAlive enough to have strength to die;\nAnd a grin of bitterness swept thereby\nLike an ominous bird a-wing….\n\nSince then, keen lessons that love deceives,\nAnd wrings with wrong, have shaken me\nAnd your face, and the God-curst sun, and a tree,\nAnd a pond edged with grayish leaves."]}, {"id": "byron-beauty", "title": "She Walks in Beauty", "by": "Lord Byron", "year": "1814", "tags": ["love", "beauty", "romance"], "pages": ["She walks in beauty, like the night\nOf cloudless climes and starry skies;\nAnd all that’s best of dark and bright\nMeet in her aspect and her eyes;\nThus mellowed to that tender light\nWhich heaven to gaudy day denies.", "One shade the more, one ray the less,\nHad half impaired the nameless grace\nWhich waves in every raven tress,\nOr softly lightens o’er her face;\nWhere thoughts serenely sweet express,\nHow pure, how dear their dwelling-place.", "And on that cheek, and o’er that brow,\nSo soft, so calm, yet eloquent,\nThe smiles that win, the tints that glow,\nBut tell of days in goodness spent,\nA mind at peace with all below,\nA heart whose love is innocent!"]}, {"id": "ebb-43", "title": "Sonnet 43: How do I love thee?", "by": "Elizabeth Barrett Browning", "year": "1845", "tags": ["love", "devotion", "romance"], "pages": ["How do I love thee? Let me count the ways.\nI love thee to the depth and breadth and height\nMy soul can reach, when feeling out of sight\nFor the ends of being and ideal grace.\nI love thee to the level of every day’s\nMost quiet need, by sun and candle-light.\nI love thee freely, as men strive for right;\nI love thee purely, as they turn from praise.", "I love thee with the passion put to use\nIn my old griefs, and with my childhood’s faith.\nI love thee with a love I seemed to lose\nWith my lost saints,—I love thee with the breath,\nSmiles, tears, of all my life!—and, if God choose,\nI shall but love thee better after death."]}, {"id": "keats-star", "title": "Bright star, would I were stedfast as thou art", "by": "John Keats", "year": "1819", "tags": ["love", "longing", "death"], "pages": ["Bright star, would I were stedfast as thou art—\nNot in lone splendour hung aloft the night\nAnd watching, with eternal lids apart,\nLike nature’s patient, sleepless Eremite,\nThe moving waters at their priestlike task\nOf pure ablution round earth’s human shores,\nOr gazing on the new soft-fallen mask\nOf snow upon the mountains and the moors—", "No—yet still stedfast, still unchangeable,\nPillow’d upon my fair love’s ripening breast,\nTo feel for ever its soft fall and swell,\nAwake for ever in a sweet unrest,\nStill, still to hear her tender-taken breath,\nAnd so live ever—or else swoon to death."]}, {"id": "millay-fig", "title": "First Fig", "by": "Edna St. Vincent Millay", "year": "1920", "tags": ["short", "youth", "defiance"], "pages": ["My candle burns at both ends;\nIt will not last the night;\nBut ah, my foes, and oh, my friends—\nIt gives a lovely light!"]}]);
+POEMS.push(...[{"id": "eliot-prufrock", "title": "The Love Song of J. Alfred Prufrock (excerpt)", "by": "T. S. Eliot", "year": "1911", "tags": ["anxiety", "longing", "excerpt"], "pages": ["Let us go then, you and I,\nWhen the evening is spread out against the sky\nLike a patient etherized upon a table;\nLet us go, through certain half-deserted streets,\nThe muttering retreats\nOf restless nights in one-night cheap hotels\n\nI have measured out my life with coffee spoons;", "We have lingered in the chambers of the sea\nBy sea-girls wreathed with seaweed red and brown\nTill human voices wake us, and we drown.\n\nFull poem: Poetry Foundation or Project Gutenberg"]}, {"id": "eliot-waste", "title": "The Waste Land (excerpt)", "by": "T. S. Eliot", "year": "1922", "tags": ["despair", "memory", "excerpt"], "pages": ["April is the cruellest month, breeding\nLilacs out of the dead land, mixing\nMemory and desire, stirring\nDull roots with spring rain.\nWinter kept us warm, covering\nEarth in forgetful snow, feeding\nA little life with dried tubers.\n\nThese fragments I have shored against my ruins", "Full poem: Poetry Foundation or Project Gutenberg"]}, {"id": "eliot-hollow", "title": "The Hollow Men (excerpt)", "by": "T. S. Eliot", "year": "1925", "tags": ["emptiness", "existential", "excerpt"], "pages": ["We are the hollow men\nWe are the stuffed men\nLeaning together\nHeadpiece filled with straw. Alas!\n\nThis is the way the world ends\nThis is the way the world ends\nThis is the way the world ends\nNot with a bang but a whimper.", "Full poem: Poetry Foundation or Project Gutenberg"]}, {"id": "whitman-song", "title": "Song of Myself (excerpt)", "by": "Walt Whitman", "year": "1855", "tags": ["identity", "joy", "excerpt"], "pages": ["I celebrate myself, and sing myself,\nAnd what I assume you shall assume,\nFor every atom belonging to me as good belongs to you.\n\nI loafe and invite my soul,\nI lean and loafe at my ease observing a spear of summer grass.\n\nDo I contradict myself?\nVery well then I contradict myself,\n(I am large, I contain multitudes.)", "Full poem: Poetry Foundation or the Walt Whitman Archive"]}, {"id": "coleridge-dejection", "title": "Dejection: An Ode (excerpt)", "by": "Samuel Taylor Coleridge", "year": "1802", "tags": ["sorrow", "numbness", "excerpt"], "pages": ["A grief without a pang, void, dark, and drear,\nA stifling, drowsy, unimpassioned grief,\nWhich finds no natural outlet, no relief,\nIn word, or sigh, or tear—\n\nI see them all so excellently fair,\nI see, not feel, how beautiful they are!\n\nFull poem: Poetry Foundation or Project Gutenberg"]}, {"id": "poe-annabel", "title": "Annabel Lee (excerpt)", "by": "Edgar Allan Poe", "year": "1849", "tags": ["love", "loss", "excerpt"], "pages": ["It was many and many a year ago,\nIn a kingdom by the sea,\nThat a maiden there lived whom you may know\nBy the name of Annabel Lee;\nAnd this maiden she lived with no other thought\nThan to love and be loved by me.", "And neither the angels in Heaven above,\nNor the demons down under the sea,\nCan ever dissever my soul from the soul\nOf the beautiful Annabel Lee;\n\nFull poem: Poetry Foundation or Project Gutenberg"]}, {"id": "keats-nightingale", "title": "Ode to a Nightingale (excerpt)", "by": "John Keats", "year": "1819", "tags": ["sorrow", "escape", "excerpt"], "pages": ["My heart aches, and a drowsy numbness pains\nMy sense, as though of hemlock I had drunk,\nOr emptied some dull opiate to the drains\nOne minute past, and Lethe-wards had sunk:\n\nWas it a vision, or a waking dream?\nFled is that music:—Do I wake or sleep?\n\nFull poem: Poetry Foundation or Project Gutenberg"]}, {"id": "keats-melancholy", "title": "Ode on Melancholy (excerpt)", "by": "John Keats", "year": "1819", "tags": ["melancholy", "beauty", "excerpt"], "pages": ["She dwells with Beauty—Beauty that must die;\nAnd Joy, whose hand is ever at his lips\nBidding adieu; and aching Pleasure nigh,\nTurning to poison while the bee-mouth sips:\n\nFull poem: Poetry Foundation or Project Gutenberg"]}, {"id": "keats-autumn", "title": "To Autumn (excerpt)", "by": "John Keats", "year": "1819", "tags": ["nature", "beauty", "excerpt"], "pages": ["Season of mists and mellow fruitfulness,\nClose bosom-friend of the maturing sun;\nConspiring with him how to load and bless\nWith fruit the vines that round the thatch-eves run;\nTo bend with apples the moss’d cottage-trees,\nAnd fill all fruit with ripeness to the core;\n\nFull poem: Poetry Foundation or Project Gutenberg"]}, {"id": "marvell-coy", "title": "To His Coy Mistress (excerpt)", "by": "Andrew Marvell", "year": "c. 1650", "tags": ["love", "time", "excerpt"], "pages": ["Had we but world enough, and time,\nThis coyness, lady, were no crime.\n\nBut at my back I always hear\nTime’s wingèd chariot hurrying near;\nAnd yonder all before us lie\nDeserts of vast eternity.\n\nThe grave’s a fine and private place,\nBut none, I think, do there embrace.", "Full poem: Poetry Foundation or Project Gutenberg"]}, {"id": "arnold-dover", "title": "Dover Beach (excerpt)", "by": "Matthew Arnold", "year": "c. 1851", "tags": ["doubt", "love", "excerpt"], "pages": ["Ah, love, let us be true\nTo one another! for the world, which seems\nTo lie before us like a land of dreams,\nSo various, so beautiful, so new,\nHath really neither joy, nor love, nor light,\nNor certitude, nor peace, nor help for pain;\nAnd we are here as on a darkling plain\nSwept with confused alarms of struggle and flight,", "Where ignorant armies clash by night.\n\nFull poem: Poetry Foundation or Project Gutenberg"]}, {"id": "donne-sun", "title": "The Sun Rising (excerpt)", "by": "John Donne", "year": "published 1633", "tags": ["love", "joy", "excerpt"], "pages": ["Busy old fool, unruly Sun,\nWhy dost thou thus,\nThrough windows, and through curtains call on us?\nMust to thy motions lovers’ seasons run?\n\nFull poem: Poetry Foundation or Project Gutenberg"]}]);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* ===== ACCOUNTS (Supabase) — paste your two values from Supabase > Project Settings > API ===== */
+const SB_URL="https://lmpsodhfvgzaoujflppr.supabase.co";   // e.g. https://abcdxyz.supabase.co
+const SB_KEY="sb_publishable_eE01sFtOM_kKTZFjIzZlIw_Nxd3r2OH";   // the public "anon" key (safe to put here; never use the service_role key)
+/* ================================================================================================ */
+let SBC=null;try{SBC=JSON.parse(localStorage.getItem("verse_sbcfg")||"null")}catch(e){}
+const U_=SB_URL||(SBC&&SBC.u)||"",K_=SB_KEY||(SBC&&SBC.k)||"";
+const sb=(U_&&K_&&window.supabase)?window.supabase.createClient(U_,K_):null;
+let CUR=null;try{CUR=localStorage.getItem("verse_cur")}catch(e){}
+const ISACC=()=>typeof CUR==="string"&&CUR.startsWith("sb:");
+const KEY=CUR&&CUR!=="guest"?"verse3:u:"+CUR:"verse3";
+const DEF={size:1,skin:"colour",font:"serif",name:"",lh:1.55,mg:24};
+let S={likes:{},cols:{Saved:[]},cmts:{},mine:[],pref:{...DEF}};
+const ST=CUR==="guest"?sessionStorage:localStorage;
+try{const r=JSON.parse(ST.getItem(KEY)||"null");if(r){S=Object.assign(S,r);S.pref=Object.assign({},DEF,S.pref)}}catch(e){}
+if(CUR&&CUR!=="guest"&&!ISACC()&&!S.pref.name)S.pref.name=CUR;
+S.read=S.read||{};S.pg=S.pg||{};if(!S.uid)S.uid="u"+Math.random().toString(36).slice(2,10);
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2600)}
+function save(){S.ts=Date.now();let ok=true;try{ST.setItem(KEY,JSON.stringify(S))}catch(e){ok=false;toast("Browser storage is full. Remove some poems or comments.")}if(ISACC())dirty=true;pushSoon();return ok}
+let pt=null,pulled=false,dirty=false,lastSync=0,LOCK=false,SL=null,PPO=null;
+function pushNow(){clearTimeout(pt);pt=null;if(!sb||!ISACC())return Promise.resolve(true);if(!pulled)return Promise.resolve(!dirty);
+  const ts=S.ts;
+  return sb.from("verse_state").upsert({user_id:CUR.slice(3),data:S,updated_at:new Date().toISOString()}).then(r=>{if(r.error){console.warn("Verse sync:",r.error.message);return false}lastSync=Date.now();if(S.ts===ts)dirty=false;accSy();return true}).catch(()=>false)}
+function pushSoon(){if(!sb||!ISACC())return;clearTimeout(pt);pt=setTimeout(pushNow,1500)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&pt)pushNow()});
+async function syncInit(){
+  if(!sb||!ISACC())return;
+  try{
+    const {data:{session}}=await sb.auth.getSession();
+    if(!session||"sb:"+session.user.id!==CUR){try{localStorage.removeItem("verse_cur")}catch(e){}location.reload();return}
+    const {data,error}=await sb.from("verse_state").select("data").eq("user_id",session.user.id).maybeSingle();
+    if(error)throw error;
+    if(data&&data.data&&(data.data.ts||0)>(S.ts||0)){
+      S=Object.assign({likes:{},cols:{Saved:[]},cmts:{},mine:[],read:{},pg:{}},data.data);S.pref=Object.assign({},DEF,S.pref);
+      if(!S.pref.name)S.pref.name="Reader "+String(S.uid).slice(1,5);
+      try{ST.setItem(KEY,JSON.stringify(S))}catch(e){}
+      pulled=true;lastSync=Date.now();apply();render();toast("Synced to your account");
+    }else{
+      if(!S.pref.name)S.pref.name="Reader "+String(S.uid).slice(1,5);
+      pulled=true;lastSync=Date.now();save();
+    }
+    showWelcome();
+  }catch(e){console.warn("Verse sync:",e);toast("Couldn't reach your account. Working offline.");showWelcome()}
+}
+if(sb)sb.auth.onAuthStateChange((ev,ss)=>{
+  if(ev==="SIGNED_IN"&&ss&&!ISACC()){let ok=0;try{localStorage.setItem("verse_cur","sb:"+ss.user.id);ok=1}catch(e){}if(ok)location.reload()}});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const MC={};[["love romance devotion",1],["sad grief sorrow loss heartbreak despair numbness melancholy",2],["nature peace calm joy beauty",3],["death mortality fear existential emptiness doubt chaos ruin",4],["hope resilience courage defiance",5]].forEach(([w,c])=>w.split(" ").forEach(t=>MC[t]=c));
+const hue=p=>{for(const t of p.tags)if(MC[t]!=null)return MC[t];return 0};
+function paginate(t){const out=[];let cur=[],n=0;
+  for(const st of t.trim().split(/\n\s*\n/)){const ls=st.split("\n");
+    for(let i=0;i<ls.length;i+=8){const ch=ls.slice(i,i+8);
+      if(n+ch.length>8&&cur.length){out.push(cur.join("\n\n"));cur=[];n=0}
+      cur.push(ch.join("\n"));n+=ch.length}}
+  if(cur.length)out.push(cur.join("\n\n"));return out}
+const ic={like:'<path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.7a4.3 4.3 0 0 1 7.5 2.6c0 5.6-7.5 10.2-7.5 10.2z"/>',cmt:'<path d="M4 5h16v11H9l-5 4z"/>',save:'<path d="M6.5 3.5h11v17l-5.5-4-5.5 4z"/>',share:'<path d="M12 15V3.5M7.5 8 12 3.5 16.5 8M5 13v7h14v-7"/>',del:'<path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24">${ic[k]}</svg>`;
+const lines=t=>t.split("\n").map((l,i)=>l?`<span class="ln" style="--i:${i}">${esc(l)}</span>`:'<span class="sp"></span>').join("");
+const feed=$("#feed");let V={chip:"all",q:""},cur=[],ALLP=[],cI=0;
+const hasShelf=id=>Object.values(S.cols).some(a=>a.includes(id));
+const daily=()=>POEMS[Math.floor(Date.now()/864e5)%POEMS.length].id;
+const inChip=p=>{const c=V.chip;return c==="all"||(c==="today"?p.id===daily():c==="read"?!!S.read[p.id]:c==="liked"?!!S.likes[p.id]:c==="mine"?!!p.mine:(S.cols[c.slice(2)]||[]).includes(p.id))};
+const match=p=>{const q=V.q.trim().toLowerCase();return !q||[p.title,p.by,p.year,...p.tags].join(" ").toLowerCase().includes(q)};
+function chips(){
+  const it=[["all","All"],["today","Poem of the day"],["liked","Liked"],["read","Read"]];if(S.mine.length)it.push(["mine","My uploads"]);
+  Object.keys(S.cols).forEach(n=>it.push(["c:"+n,`${n} (${S.cols[n].length})`]));
+  $("#chips").innerHTML=it.map(([k,l])=>`<button class="chip ${V.chip===k?"on":""}" data-k="${esc(k)}">${esc(l)}</button>`).join("")+'<button class="chip" data-k="+">+ New shelf</button>';
+  const cn={},pn={};ALLP.forEach(p=>{p.tags.forEach(t=>cn[t]=(cn[t]||0)+1);if(p.by)pn[p.by]=(pn[p.by]||0)+1});
+  const moods=Object.keys(cn).filter(t=>cn[t]>1&&t!=="excerpt"&&t!=="short").sort((a,b)=>cn[b]-cn[a]).slice(0,24);
+  const d=POEMS.find(x=>x.id===daily());
+  $("#potd").innerHTML=d?`<button class="potd c${hue(d)}" data-go="${esc(d.id)}"><b>${esc(d.title)}</b><span>${esc(d.by||"")}</span></button>`:"";
+  const nPt=Object.keys(pn).length;
+  const rb=(k,t,sub)=>`<button class="rowbtn" data-list="${k}"><span><b>${t}</b><small>${sub}</small></span><i aria-hidden="true">›</i></button>`;
+  $("#browse").innerHTML=`<h3>Explore</h3>${rb("poets","Poets",nPt+" poets")}${rb("poems","All poems",ALLP.length+" poems")}${rb("moods","Moods and themes",moods.length+"+ to choose from")}`;
+}
+function render(keepId){
+  clearSel();
+  ALLP=[...S.mine.map(p=>({...p,pages:paginate(p.text),mine:1})),...POEMS];cur=ALLP.filter(p=>inChip(p)&&match(p));
+  chips();
+  feed.innerHTML=cur.length?cur.map((p,i)=>`<section class="slide c${hue(p)}" data-i="${i}"></section>`).join(""):'<div class="empty">Nothing here yet.</div>';
+  feed.scrollTop=0;watch();
+  if(keepId){const k=cur.findIndex(x=>x.id===keepId);if(k>0)feed.scrollTop=k*feed.clientHeight}
+}
+const rel=p=>ALLP.filter(q=>q.id!==p.id).map(q=>[q,q.tags.filter(t=>p.tags.includes(t)).length+(q.by===p.by?1:0)]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]);
+const relPage=p=>`<div class="page"><div class="in"><h3 class="title" style="font-size:1.3em">More like this</h3>${rel(p).map(r=>`<button class="rl" data-go="${esc(r.id)}">${esc(r.title)}<span>${esc(r.by||"")}</span></button>`).join("")||"<p>No related poems yet.</p>"}</div></div>`;
+const pgl=(i,n)=>i>=n?"Finished":"Page "+(i+1)+" of "+n;
+const prog=p=>{const n=p.pages.length,i=Math.min(S.pg[p.id]||0,n);
+  return n>=4?`<div class="prog" aria-hidden="true"><i style="width:${Math.min(100,(i+1)/n*100)}%"></i></div><div class="pgn">${pgl(i,n)}</div>`:`<div class="dots">${[...p.pages,0].map((_,j)=>`<i class="${j===i?"cur":""}"></i>`).join("")}</div>`};
+function fill(el){
+  const p=cur[+el.dataset.i];if(!p||el.firstChild)return;
+  const head=`<h2 class="title">${esc(p.title)}</h2><div class="meta">${p.by?`<button class="pn" data-poet="${esc(p.by)}" aria-label="About ${esc(p.by)}">${esc(p.by)}</button>`:"Anonymous"}${p.year?`<span>Written ${esc(p.year)}</span>`:""}${p.tags.includes("excerpt")?"<span>Excerpt</span>":""}</div><div class="tags">${p.tags.filter(g=>g!=="excerpt"&&g!=="short").slice(0,4).map(g=>`<button data-tag="${esc(g)}">${esc(g)}</button>`).join("")}</div>`;
+  el.innerHTML=`<div class="pages">${p.pages.map((t,i)=>`<div class="page"><div class="in">${i?"":head}<div class="body ${i?"":"p0"}">${lines(t)}</div>${!i&&p.pages.length>1?'<div class="sw">Swipe left to continue. Tap a line to comment on it.</div>':""}</div></div>`).join("")}${relPage(p)}</div>
+  ${prog(p)}
+  <div class="rail">
+   <button data-a="like" class="${S.likes[p.id]?"liked":""}" aria-label="Like" aria-pressed="${!!S.likes[p.id]}">${svg("like")}<span>${S.likes[p.id]?"Liked":"Like"}</span></button>
+   <button data-a="cmt" aria-label="Comments">${svg("cmt")}<span>${cnt(p)||"Comment"}</span></button>
+   <button data-a="save" class="${hasShelf(p.id)?"saved":""}" aria-label="Add to a shelf">${svg("save")}<span>Shelf</span></button>
+   <button data-a="share" aria-label="Share">${svg("share")}<span>Share</span></button>
+   ${p.mine?`<button data-a="del" aria-label="Delete poem">${svg("del")}<span>Delete</span></button>`:""}
+  </div>`;
+  const pg=el.querySelector(".pages");if(pg&&S.pg[p.id])pg.scrollLeft=S.pg[p.id]*pg.clientWidth;
+}
+let ioH,ioV;
+function watch(){
+  ioH&&ioH.disconnect();ioV&&ioV.disconnect();
+  ioH=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?fill(e.target):(e.target.innerHTML="")),{root:feed,rootMargin:"150% 0px"});
+  ioV=new IntersectionObserver(es=>es.forEach(e=>{e.target.classList.toggle("on",e.isIntersecting);if(e.isIntersecting&&!LOCK){clearSel();cI=+e.target.dataset.i;const q=cur[cI];if(q){S.last=q.id;S.read[q.id]=1;saveSoon()}if($("#cp").classList.contains("open")){QT="";RP=null;loadC()}}}),{root:feed,threshold:.6});
+  $$(".slide").forEach(s=>{ioH.observe(s);ioV.observe(s)});
+}
+feed.addEventListener("scroll",e=>{const pg=e.target;if(!pg.classList||!pg.classList.contains("pages"))return;
+  const i=Math.round(pg.scrollLeft/pg.clientWidth);pg.parentElement.querySelectorAll(".dots i").forEach((d,j)=>d.classList.toggle("cur",i===j));const q=cur[+pg.parentElement.dataset.i];if(q){S.pg[q.id]=i;saveSoon();const bar=pg.parentElement.querySelector(".prog i");if(bar){bar.style.width=Math.min(100,(i+1)/q.pages.length*100)+"%";pg.parentElement.querySelector(".pgn").textContent=pgl(i,q.pages.length)}}},true);
+feed.addEventListener("click",e=>{
+  const g=e.target.closest("[data-tag]");if(g){V.q=g.dataset.tag;$("#q").value=V.q;V.chip="all";render();return}
+  const go=e.target.closest("[data-go]");if(go){goPoem(go.dataset.go);return}
+  const pn=e.target.closest("[data-poet]");if(pn){openPoet(pn.dataset.poet,pn);return}
+  const ln=e.target.closest(".ln");if(ln){
+    if($("#cp").classList.contains("open")){closeC();return}
+    selLine(ln);return}
+  if($("#cp").classList.contains("open")&&!e.target.closest("[data-a]")){closeC();return}
+  const b=e.target.closest("[data-a]");if(!b)return;
+  const el=b.closest(".slide"),p=cur[+el.dataset.i],a=b.dataset.a;
+  if(a==="like"){S.likes[p.id]?delete S.likes[p.id]:S.likes[p.id]=1;save();b.classList.toggle("liked");b.setAttribute("aria-pressed",!!S.likes[p.id]);b.querySelector("span").textContent=S.likes[p.id]?"Liked":"Like"}
+  if(a==="cmt"){cI=+el.dataset.i;openC(b)}
+  if(a==="save")shelves(p.id);
+  if(a==="share"){openShare(p)}
+  if(a==="del"){const s=b.querySelector("span");
+    if(b.dataset.arm){S.mine=S.mine.filter(x=>x.id!==p.id);delete S.likes[p.id];delete S.cmts[p.id];Object.keys(S.cols).forEach(n=>S.cols[n]=S.cols[n].filter(x=>x!==p.id));save();if(!S.mine.length&&V.chip==="mine")V.chip="all";const nx=cur[+el.dataset.i+1]||cur[+el.dataset.i-1];render(nx&&nx.id)}
+    else{b.dataset.arm=1;s.textContent="Sure?";setTimeout(()=>{delete b.dataset.arm;s.textContent="Delete"},3000)}}
+});
+/* comments: public, shared through Supabase (tables comments, comment_likes, view comment_counts) */
+let QT="",RP=null,opener=null,sv,CC={},CM={pid:null,rows:[],lk:{},me:{},state:"idle"},cTok=0,SHARED=!!sb;
+const saveSoon=()=>{clearTimeout(sv);sv=setTimeout(save,600)};
+const cnt=p=>CC[p.id]||0;
+const myId=()=>ISACC()?CUR.slice(3):null;
+const myName=()=>(S.pref.name||"Reader").slice(0,30);
+const ago=iso=>{const s=(Date.now()-new Date(iso))/1e3;if(s<60)return"just now";if(s<3600)return Math.floor(s/60)+"m";if(s<86400)return Math.floor(s/3600)+"h";if(s<604800)return Math.floor(s/86400)+"d";return new Date(iso).toLocaleDateString(undefined,{day:"numeric",month:"short"})};
+const missing=er=>!!er&&(er.code==="42P01"||er.code==="PGRST205"||/schema cache|does not exist|relation/i.test(er.message||""));
+function cCount(){$$(".slide").forEach(el=>{const p=cur[+el.dataset.i],s=el.querySelector('[data-a="cmt"] span');if(p&&s)s.textContent=cnt(p)||"Comment"})}
+async function loadCounts(){if(!sb)return;try{const r=await sb.from("comment_counts").select("poem_id,n");if(r.error){if(missing(r.error))SHARED=false;return}CC={};(r.data||[]).forEach(x=>CC[x.poem_id]=x.n);cCount()}catch(e){}}
+async function loadC(){
+  const p=cur[cI];if(!p)return;const t=++cTok;
+  if(p.mine){CM={pid:p.id,rows:[],lk:{},me:{},state:"mine"};showC();return}
+  if(!(CM.pid===p.id&&CM.state==="ok"))CM={pid:p.id,rows:[],lk:{},me:{},state:"load"};
+  showC();
+  if(!sb||!SHARED){CM.state="off";showC();return}
+  try{
+    const r=await sb.from("comments").select("id,user_id,parent_id,display_name,line_quote,body,created_at").eq("poem_id",p.id).order("created_at",{ascending:true}).limit(300);
+    if(t!==cTok)return;
+    if(r.error){if(missing(r.error))SHARED=false;throw r.error}
+    const l=await sb.from("comment_likes").select("comment_id,user_id").eq("poem_id",p.id).limit(5000);
+    if(t!==cTok)return;
+    const lk={},me={};(l.data||[]).forEach(x=>{lk[x.comment_id]=(lk[x.comment_id]||0)+1;if(x.user_id===myId())me[x.comment_id]=1});
+    CM={pid:p.id,rows:r.data||[],lk,me,state:"ok"};CC[p.id]=CM.rows.length;cCount();showC();
+  }catch(e){if(t!==cTok)return;CM.state=SHARED?"err":"off";showC()}
+}
+function showC(){
+  const p=cur[cI];if(!p)return;$("#cpt").textContent="Comments on "+p.title;
+  const box=$("#cl"),me=myId();
+  if(CM.state==="load"||CM.state==="idle")box.innerHTML='<p class="note">Loading comments…</p>';
+  else if(CM.state==="mine")box.innerHTML='<p class="note">Comments are public, so they are switched off for poems you uploaded yourself. Your uploads stay private.</p>';
+  else if(CM.state==="off")box.innerHTML='<p class="note">Shared comments are not switched on yet. The site owner needs to run the one-time setup SQL (see the project documentation).</p>';
+  else if(CM.state==="err")box.innerHTML='<p class="note">Couldn’t load comments. Check your connection and try again.</p>';
+  else{
+    const rows=CM.rows,top=rows.filter(c=>!c.parent_id).sort((a,b)=>(CM.lk[b.id]||0)-(CM.lk[a.id]||0)||new Date(b.created_at)-new Date(a.created_at));
+    const kids=id=>rows.filter(c=>c.parent_id===id);
+    const bx=(c,rp)=>`<div class="cm ${rp?"rp":""}"><b>${esc(c.display_name)}</b> <small>${esc(ago(c.created_at))}</small>${c.line_quote?`<blockquote>${esc(c.line_quote)}</blockquote>`:""}<p>${esc(c.body)}</p><div class="acts"><button class="lk ${CM.me[c.id]?"on":""}" data-l="${c.id}" aria-pressed="${!!CM.me[c.id]}" aria-label="Like comment"><svg viewBox="0 0 24 24">${ic.like}</svg><span>${CM.lk[c.id]||""}</span></button>${rp?"":`<button data-r="${c.id}">Reply</button>`}${c.user_id===me?`<button data-d="${c.id}">Delete</button>`:`<button data-p="${c.id}">Report</button>`}</div></div>`;
+    box.innerHTML=top.length?top.map(c=>bx(c,0)+kids(c.id).map(k=>bx(k,1)).join("")).join(""):'<p class="note">No comments yet. Tap a line of the poem to comment on it, or write below.</p>';
+  }
+  const rc=RP&&CM.rows.find(c=>c.id===RP);
+  $("#cq").textContent=rc?"Replying to "+rc.display_name+" (tap to cancel)":QT?"On the line “"+QT+"” (tap to clear)":"";$("#cq").hidden=!(rc||QT);
+  const g=!ISACC();$("#ci").placeholder=g?"Sign in to comment":"Add a comment";$("#cpost").textContent=g?"Sign in":"Post";$("#ci").disabled=CM.state==="mine";
+}
+function cRefresh(){const p=cur[cI];(p&&CM.pid===p.id&&CM.state==="ok")?showC():loadC()}
+$("#cpost").onclick=async()=>{
+  if(!ISACC()){if(confirm("Sign in or create an account to comment?"))doSignOut();return}
+  const p=cur[cI],t=$("#ci").value.trim();if(!p||!t||CM.state!=="ok"||CM.pid!==p.id)return;
+  const b=$("#cpost");b.disabled=true;
+  const row={poem_id:p.id,user_id:myId(),parent_id:RP||null,display_name:myName(),line_quote:RP?null:(QT||null),body:t.slice(0,500)};
+  try{
+    const r=await sb.from("comments").insert(row).select().single();
+    if(r.error)throw r.error;
+    CM.rows.push(r.data);CC[p.id]=CM.rows.length;$("#ci").value="";QT="";RP=null;showC();cCount();
+    if(!row.parent_id)$("#cl").scrollTop=0;
+  }catch(e){const m=String((e&&e.message)||"");toast(/rate_limit/.test(m)?"You’re posting too fast. Try again in a minute.":/duplicate_comment/.test(m)?"You already posted that.":"Couldn’t post. Try again.")}
+  b.disabled=false};
+$("#ci").addEventListener("keydown",e=>{if(e.key==="Enter")$("#cpost").click()});
+$("#cq").onclick=()=>{QT="";RP=null;showC()};
+$("#cl").onclick=async e=>{
+  const r=e.target.closest("[data-r]"),d=e.target.closest("[data-d]"),l=e.target.closest("[data-l]"),rpt=e.target.closest("[data-p]");
+  if(r){RP=r.dataset.r;showC();$("#ci").focus();return}
+  if(rpt){if(!ISACC())return toast("Sign in to report a comment");if(!confirm("Report this comment as abusive or spam?"))return;
+    const res=await sb.from("reports").insert({comment_id:rpt.dataset.p,reporter:myId(),reason:"user report"});
+    toast(res.error?(res.error.code==="23505"?"You already reported this comment":/rate_limit/.test(res.error.message||"")?"Too many reports. Try later.":"Couldn’t send the report"):"Thanks. We’ll review it.");return}
+  if(l){
+    if(!ISACC())return toast("Sign in to like comments");
+    const id=l.dataset.l,on=!CM.me[id];
+    if(on){CM.me[id]=1;CM.lk[id]=(CM.lk[id]||0)+1}else{delete CM.me[id];CM.lk[id]=Math.max(0,(CM.lk[id]||1)-1)}
+    showC();
+    const res=on?await sb.from("comment_likes").insert({comment_id:id,user_id:myId(),poem_id:CM.pid}):await sb.from("comment_likes").delete().eq("comment_id",id).eq("user_id",myId());
+    if(res.error){toast("Couldn’t save that like");loadC()}
+    return}
+  if(d){
+    if(!d.dataset.arm){d.dataset.arm=1;d.textContent="Sure?";setTimeout(()=>{if(d.isConnected){delete d.dataset.arm;d.textContent="Delete"}},3000);return}
+    const id=d.dataset.d,res=await sb.from("comments").delete().eq("id",id);
+    if(res.error)return toast("Couldn’t delete that comment");
+    const gone=new Set([id,...CM.rows.filter(c=>c.parent_id===id).map(c=>c.id)]);
+    CM.rows=CM.rows.filter(c=>!gone.has(c.id));CC[CM.pid]=CM.rows.length;showC();cCount()}};
+function layoutC(on){LOCK=true;$("#app").classList.toggle("cmo",on);feed.style.scrollSnapType="none";feed.scrollTop=cI*feed.clientHeight;setTimeout(()=>{feed.style.scrollSnapType="";LOCK=false},300)}
+function openC(b){opener=b||document.activeElement;loadC();const cp=$("#cp");cp.removeAttribute("inert");cp.classList.add("open");layoutC(true);setTimeout(()=>(matchMedia("(pointer:coarse)").matches?$("#cpx"):$("#ci")).focus(),60)}
+function closeC(){const cp=$("#cp");cp.classList.remove("open");cp.setAttribute("inert","");layoutC(false);if(opener&&opener.isConnected)opener.focus()}
+$("#cpx").onclick=closeC;
+document.addEventListener("keydown",e=>{const cp=$("#cp");if(!cp.classList.contains("open"))return;
+  if(e.key==="Escape"){closeC();return}
+  if(e.key==="Tab"){const f=[...cp.querySelectorAll("button:not([hidden]),input")].filter(x=>!x.disabled);if(!f.length)return;
+    const a=f[0],z=f[f.length-1];
+    if(!cp.contains(document.activeElement)){e.preventDefault();a.focus()}
+    else if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}
+    else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}});
+$("#cl").setAttribute("aria-live","polite");
+function resume(){const i=cur.findIndex(p=>p.id===S.last);if(i>0)feed.scrollTop=i*feed.clientHeight}
+/* shelves */
+let shP=null;
+function shelves(id){shP=id;drawSh();$("#shd").showModal()}
+function drawSh(){$("#shl").innerHTML=Object.keys(S.cols).map(n=>`<label style="display:flex;gap:8px;align-items:center">${shP?`<input type="checkbox" data-n="${esc(n)}" ${S.cols[n].includes(shP)?"checked":""}>`:""}<span style="flex:1">${esc(n)}</span>${n==="Saved"?"":`<button class="ib" data-x="${esc(n)}">Delete</button>`}</label>`).join("")}
+$("#shl").onclick=e=>{const x=e.target.closest("[data-x]");if(!x)return;if(x.dataset.arm){delete S.cols[x.dataset.x];save();drawSh();chips()}else{x.dataset.arm=1;x.textContent="Sure?"}};
+$("#shl").onchange=e=>{const n=e.target.dataset.n,a=S.cols[n];if(!a)return;
+  e.target.checked?a.includes(shP)||a.push(shP):S.cols[n]=a.filter(x=>x!==shP);save()};
+$("#shA").onclick=()=>{const n=$("#shN").value.trim();
+  if(!n)return;if(S.cols[n])return toast("You already have a shelf with that name");if(Object.keys(S.cols).length>=20)return toast("Up to 20 shelves");
+  S.cols[n]=shP?[shP]:[];if(save()){$("#shN").value="";drawSh()}};
+$("#shC").onclick=()=>{$("#shd").close();const el=$(`.slide[data-i="${cI}"] [data-a="save"]`);if(el&&cur[cI])el.classList.toggle("saved",hasShelf(cur[cI].id));if(V.chip.startsWith("c:")&&!S.cols[V.chip.slice(2)])V.chip="all";chips();if(V.chip.startsWith("c:")){const k=cur[cI];render(k&&k.id)}};
+$("#chips").onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;
+  if(b.dataset.k==="+"){shelves(null);return}V.chip=b.dataset.k;V.q="";$("#q").value="";render();setTab("home")};
+/* search */
+let st;$("#q").oninput=e=>{clearTimeout(st);st=setTimeout(()=>{V.q=e.target.value;render();setTab("home")},200)};
+/* upload */
+function parse(b){const L=b.trim().split("\n");const m={};let i=0;
+  for(;i<L.length;i++){const r=/^(title|author|year|tags):\s*(.*)$/i.exec(L[i]);if(!r)break;m[r[1].toLowerCase()]=r[2].trim()}
+  return{title:m.title||"",by:m.author||"",year:m.year||"",tags:(m.tags||"").split(",").map(s=>s.trim().toLowerCase().replace(/[^\w -]/g,"")).filter(Boolean),text:L.slice(i).join("\n").trim()}}
+function add(o){
+  if(!o.title||!o.text)return 0;if(o.text.length>6000||S.mine.length>=400)return 0;if(S.mine.some(x=>x.title.toLowerCase()===o.title.toLowerCase()&&x.by.toLowerCase()===(o.by||S.pref.name||"").toLowerCase()))return 0;
+  S.mine.unshift({id:"u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),title:o.title.slice(0,80),by:(o.by||S.pref.name||"").slice(0,60),year:o.year.slice(0,20),tags:o.tags.map(t=>t.slice(0,20)).slice(0,6),text:o.text});return 1}
+$("#up").onclick=()=>$("#ud").showModal();
+$("#uC").onclick=()=>$("#ud").close();
+$("#uF").onchange=e=>{const f=e.target.files[0];if(!f)return;
+  if(f.size>400000){toast("That file is over 400 KB");e.target.value="";return}
+  const r=new FileReader();r.onload=()=>{const t=String(r.result);
+    if(/^={3,}\s*$/m.test(t)){const bl=t.split(/^={3,}\s*$/m).filter(b=>b.trim()),ok=[],bad=[];
+      bl.forEach((b,i)=>{const o=parse(b);
+        if(!o.title||!o.text)bad.push(`#${i+1}: missing ${o.title?"text":"title"}`);
+        else if(o.text.length>6000)bad.push(`#${i+1} ${o.title}: over 6,000 characters`);
+        else if(S.mine.some(x=>x.title.toLowerCase()===o.title.toLowerCase()&&x.by.toLowerCase()===(o.by||S.pref.name||"").toLowerCase())||ok.some(x=>x.title.toLowerCase()===o.title.toLowerCase()&&x.by.toLowerCase()===o.by.toLowerCase()))bad.push(`#${i+1} ${o.title}: duplicate`);
+        else ok.push(o)});
+      if(!ok.length){toast("No poems added. "+(bad[0]||"Check the file format."));e.target.value="";return}
+      if(!confirm(`Import ${ok.length} poem${ok.length>1?"s":""}?\n\n`+ok.slice(0,8).map(o=>"• "+o.title).join("\n")+(ok.length>8?`\n…and ${ok.length-8} more`:"")+(bad.length?`\n\nSkipped ${bad.length}:\n`+bad.slice(0,6).join("\n"):""))){e.target.value="";return}
+      const n=ok.reduce((a,o)=>a+add(o),0);
+      if(n&&save()){$("#ud").close();V.chip="mine";render();setTab("home");toast(`${n} added`+(bad.length?`, ${bad.length} skipped`:""))}else toast("No poems added (limit reached or storage full).");}
+    else{const o=parse(t);$("#uT").value=o.title||$("#uT").value;$("#uA").value=o.by||$("#uA").value;$("#uY").value=o.year||$("#uY").value;$("#uG").value=o.tags.join(", ")||$("#uG").value;$("#uB").value=o.text.slice(0,6000)}
+    e.target.value=""};r.readAsText(f)};
+$("#uP").onclick=()=>{
+  const o={title:$("#uT").value.trim(),by:$("#uA").value.trim(),year:$("#uY").value.trim(),tags:$("#uG").value.split(",").map(s=>s.trim().toLowerCase()).filter(Boolean),text:$("#uB").value.trim()};
+  if(!o.title||!o.text)return toast("Add a title and the poem text");
+  if(!add(o))return toast("Not added. It may be a duplicate, over 6,000 characters, or past the 400-poem limit");
+  if(save()){["#uT","#uA","#uY","#uG","#uB"].forEach(s=>$(s).value="");$("#ud").close();V.chip="mine";render();setTab("home");toast("Poem added")}};
+/* reading settings */
+function apply(){const a=$("#app");a.dataset.skin=S.pref.skin;a.dataset.font=S.pref.font;feed.style.setProperty("--fs",S.pref.size);feed.style.setProperty("--lh",S.pref.lh);feed.style.setProperty("--mg",S.pref.mg+"px")}
+$("#aa").onclick=()=>{$("#sSz").value=S.pref.size;$("#sSk").value=S.pref.skin;$("#sFo").value=S.pref.font;$("#sNm").value=S.pref.name;$("#sLh").value=S.pref.lh;$("#sMg").value=S.pref.mg;$("#sd").showModal()};
+["#sSz","#sSk","#sFo","#sNm","#sLh","#sMg"].forEach(s=>$(s).oninput=()=>{S.pref={lh:+$("#sLh").value,mg:+$("#sMg").value,size:+$("#sSz").value,skin:$("#sSk").value,font:$("#sFo").value,name:$("#sNm").value.trim()};apply();save()});
+$("#sX").onclick=()=>$("#sd").close();
+document.addEventListener("keydown",e=>{
+  if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||document.querySelector("dialog[open]"))return;
+  if(TAB!=="home")return;const pg=$(".slide.on .pages");
+  if(e.key==="ArrowDown")feed.scrollBy({top:feed.clientHeight,behavior:"smooth"});
+  if(e.key==="ArrowUp")feed.scrollBy({top:-feed.clientHeight,behavior:"smooth"});
+  if(pg&&e.key==="ArrowRight")pg.scrollBy({left:pg.clientWidth,behavior:"smooth"});
+  if(pg&&e.key==="ArrowLeft")pg.scrollBy({left:-pg.clientWidth,behavior:"smooth"});
+});
+$("#mn").onclick=()=>{const b=$("#bar");b.hidden=!b.hidden;$("#mn").setAttribute("aria-expanded",!b.hidden)};
+["#aa","#up","#chips"].forEach(x=>$(x).addEventListener("click",e=>{if(x==="#chips"&&!e.target.closest("[data-k]"))return;if(x==="#chips"&&e.target.closest('[data-k="+"]'))return;$("#bar").hidden=true;$("#mn").setAttribute("aria-expanded","false")}));
+document.addEventListener("click",e=>{const b=$("#bar");if(!b.hidden&&!e.target.closest("#bar,#mn")){b.hidden=true;$("#mn").setAttribute("aria-expanded","false")}});
+apply();render();resume();syncInit();loadCounts();
+
+/* ---------- tap a line -> floating comment button ---------- */
+function clearSel(){if(SL)SL.classList.remove("sel");SL=null;$("#lp").hidden=true}
+function selLine(ln){const same=SL===ln;clearSel();if(same)return;SL=ln;ln.classList.add("sel");$("#lp").hidden=false}
+$("#lpx").onclick=clearSel;
+$("#lpb").onclick=()=>{if(!SL)return;cI=+SL.closest(".slide").dataset.i;QT=SL.textContent.trim().slice(0,160);RP=null;clearSel();openC($("#lpb"))};
+function goPoem(id){setTab("home");V.chip="all";V.q="";$("#q").value="";render(id);const k=cur.findIndex(x=>x.id===id);if(k>=0)feed.scrollTop=k*feed.clientHeight}
+
+/* ---------- poet profiles ---------- */
+const POETS={
+"Emily Dickinson":{d:"1830–1886",t:"American poet",b:["Emily Dickinson was born in Amherst, Massachusetts, and lived most of her life in her family’s house there, becoming known as a private, almost reclusive figure.","She wrote nearly 1,800 poems, but only a handful were published while she was alive. After her death her sister Lavinia found them, and the first collection appeared in 1890.","Her poems are short and startling, with dashes, slant rhyme and unusual capital letters, and they circle around death, nature, faith and the inner life."]},
+"John Clare":{d:"1793–1864",t:"English poet",b:["John Clare was born in Helpston, Northamptonshire, the son of a farm labourer. He worked on the land as a boy and was sometimes called the “peasant poet”.","His first book, Poems Descriptive of Rural Life and Scenery (1820), was a success. He wrote with great closeness about birds, fields and hedgerows, and mourned the loss of the open countryside to enclosure.","He suffered from mental illness and spent the last decades of his life in an asylum in Northampton, where he kept writing, including the well-known poem “I Am”."]},
+"Percy Bysshe Shelley":{d:"1792–1822",t:"English Romantic poet",b:["Percy Bysshe Shelley was born in Sussex and was expelled from Oxford in 1811 after co-writing a pamphlet on atheism. He remained a radical thinker who wrote against tyranny and for freedom and reform.","His best-known poems include “Ozymandias” (1818), “Ode to the West Wind” and the long drama Prometheus Unbound. He married Mary Shelley, the author of Frankenstein, in 1816.","He drowned in a sailing accident off the coast of Italy in 1822, when he was 29."]},
+"Christina Rossetti":{d:"1830–1894",t:"English poet",b:["Christina Rossetti was born in London to an Italian-English family and was the sister of the painter and poet Dante Gabriel Rossetti. She was a devout Anglican and wrote with deep feeling about love, loss, faith and death.","Her collection Goblin Market and Other Poems (1862) made her famous. It includes the title poem, which can be read as both a fairy tale and a story about temptation and sisterly love.","Her words are also known as the Christmas carol “In the Bleak Midwinter”."]},
+"Alfred, Lord Tennyson":{d:"1809–1892",t:"English poet",b:["Alfred Tennyson was born in Lincolnshire, the son of a clergyman. He became Poet Laureate in 1850, succeeding Wordsworth, and held the post for over forty years.","His long elegy In Memoriam A.H.H., written after the death of his close friend Arthur Hallam, is a landmark of Victorian poetry. He also wrote “The Lady of Shalott”, “Ulysses” and “The Charge of the Light Brigade”.","Queen Victoria admired his work, and he was made a baron in 1884."]},
+"William Blake":{d:"1757–1827",t:"English poet, painter and printmaker",b:["William Blake was born in London and trained as an engraver. He wrote and illustrated his own books, printing them by a process he invented himself.","Songs of Innocence (1789) and Songs of Experience (1794) set side by side a child’s view of the world and a harder, more questioning one. He also wrote long visionary poems with a mythology of his own.","He had little recognition in his lifetime, but he is now regarded as one of the most original figures in English art and poetry."]},
+"William Wordsworth":{d:"1770–1850",t:"English Romantic poet",b:["William Wordsworth was born in Cockermouth, in the Lake District, and the landscape of that region shaped most of his poetry. Together with Coleridge he published Lyrical Ballads in 1798, a book that helped launch English Romanticism.","He believed poetry should use the language of ordinary people and describe powerful feelings recalled in calm reflection. His works include “Tintern Abbey”, “I Wandered Lonely as a Cloud” and the long autobiographical poem The Prelude.","He became Poet Laureate in 1843 and held the post until his death."]},
+"Robert Frost":{d:"1874–1963",t:"American poet",b:["Robert Frost was born in San Francisco and moved to Massachusetts as a boy after his father died. He is closely tied to New England, where he farmed, taught and wrote about country roads, woods and the people who lived there.","In 1912 he moved his family to England, where he published his first books and made friends among other poets. He returned to America in 1915 and became one of the country’s most loved poets, winning four Pulitzer Prizes and reading at John F. Kennedy’s inauguration in 1961.","His poems sound simple, with plain speech and steady rhyme, but they often turn dark or uncertain in the last line."]},
+"Langston Hughes":{d:"1901–1967",t:"American poet, novelist and playwright",b:["Langston Hughes was born in Joplin, Missouri, and became one of the leading voices of the Harlem Renaissance, the flowering of Black art and writing in 1920s New York.","He wrote about everyday Black life, pride, struggle and hope, and brought the rhythms of jazz and blues into poetry. “The Negro Speaks of Rivers” was written when he was still a teenager and published in 1921.","Besides poems, he wrote plays, short stories, essays and a novel, and he remains one of the most widely read American poets."]},
+"Paul Laurence Dunbar":{d:"1872–1906",t:"American poet and novelist",b:["Paul Laurence Dunbar was born in Dayton, Ohio, to parents who had been enslaved. He began publishing as a young man and became one of the first African American writers to reach a national audience.","He wrote in standard English and also in the dialect of his time, and his work looks at both joy and the hidden pain of Black life in America.","He died of tuberculosis at the age of 33, but left behind poems, stories and novels that influenced later writers."]},
+"Ezra Pound":{d:"1885–1972",t:"American poet and critic",b:["Ezra Pound was born in Idaho and spent much of his adult life in London, Paris and Italy. He was a driving force behind Imagism and modernist poetry, urging writers to be direct and to “make it new”.","He helped other writers, most famously by editing T. S. Eliot’s The Waste Land, and he wrote the long, ambitious work known as The Cantos.","His later life was controversial: he supported Mussolini’s regime and made radio broadcasts in wartime Italy, and he spent years in a US psychiatric hospital before returning to Italy."]},
+"William Carlos Williams":{d:"1883–1963",t:"American poet and physician",b:["William Carlos Williams was born in Rutherford, New Jersey, and worked as a doctor there for most of his life, writing poems between patients.","He wanted poetry to use everyday American speech and to focus on ordinary objects, summed up in his phrase “no ideas but in things”. “The Red Wheelbarrow” is among the most famous examples.","His long poem Paterson and his later collections made him a major figure of American modernism."]},
+"Robert Burns":{d:"1759–1796",t:"Scottish poet and lyricist",b:["Robert Burns was born in Alloway, Ayrshire, the son of a farmer, and is regarded as the national poet of Scotland. He wrote in Scots as well as English, giving a voice to ordinary rural people.","His songs and poems, including “A Red, Red Rose” and “Auld Lang Syne”, are still sung and recited around the world. Scots celebrate his birthday every 25 January with Burns Night suppers.","He died at 37, but his reputation has only grown since."]},
+"William Shakespeare":{d:"1564–1616",t:"English playwright and poet",b:["William Shakespeare was born in Stratford-upon-Avon and worked in London as an actor, playwright and part-owner of a theatre company. He wrote around 37 plays, from comedies to histories and tragedies.","His 154 sonnets were published in 1609. They explore love, beauty, time and jealousy in just fourteen lines each, and many of the best-known phrases in English come from his work.","He is widely considered the greatest writer in the English language."]},
+"William Ernest Henley":{d:"1849–1903",t:"English poet, critic and editor",b:["William Ernest Henley was born in Gloucester. Tuberculosis of the bone in childhood led to the amputation of one leg below the knee, and he spent long periods in hospital.","He wrote “Invictus” in 1875 while recovering, and it was published in 1888. It has since become a poem people turn to for courage in hard times.","He worked as an editor and critic, and his friend Robert Louis Stevenson is said to have drawn on him for the character of Long John Silver."]},
+"W. B. Yeats":{d:"1865–1939",t:"Irish poet and dramatist",b:["William Butler Yeats was born in Dublin and became the central figure of the Irish Literary Revival, drawing on Irish myth and folklore. His early poems are dreamy and romantic, such as “The Lake Isle of Innisfree”.","Over time his style became harder and more modern, shaped by politics, ageing and a personal system of symbols, as in “The Second Coming”, written after the First World War.","He was awarded the Nobel Prize in Literature in 1923 and served as a senator in the new Irish Free State."]},
+"Thomas Hardy":{d:"1840–1928",t:"English novelist and poet",b:["Thomas Hardy was born in Dorset, in the south-west of England, which became the setting for his novels, including Far from the Madding Crowd, Tess of the d’Urbervilles and Jude the Obscure.","After the harsh reception of Jude, he returned to poetry, which he had written since youth, and published his first collection in 1898. Many of his poems deal with lost love, time and fate.","He is one of the few writers admired both as a major novelist and as a major poet."]},
+"Lord Byron":{d:"1788–1824",t:"English Romantic poet",b:["George Gordon Byron, known as Lord Byron, was born in London and became a celebrity almost overnight when the first cantos of Childe Harold’s Pilgrimage appeared in 1812.","His poems, including the satirical epic Don Juan, were admired for their wit and passion, and his dramatic life made him a symbol of the Romantic hero. “She Walks in Beauty” was written in 1814.","He left England in 1816 and later joined the Greek struggle for independence, dying of fever at Missolonghi in 1824."]},
+"Elizabeth Barrett Browning":{d:"1806–1861",t:"English poet",b:["Elizabeth Barrett Browning was born in County Durham and educated largely at home, reading widely from a young age. Poor health kept her indoors for much of her early adult life.","In 1846 she secretly married the poet Robert Browning and the couple moved to Italy. Her Sonnets from the Portuguese, published in 1850, record their love, and “How do I love thee?” is the best known of them.","She also wrote Aurora Leigh, a long poem about a woman poet, and spoke out against slavery and child labour."]},
+"John Keats":{d:"1795–1821",t:"English Romantic poet",b:["John Keats was born in London and trained as an apothecary-surgeon before deciding to give his life to poetry. His career lasted only a few years, and he was harshly reviewed in his lifetime.","In 1819 he wrote the great odes, including “To Autumn”, “Ode to a Nightingale” and “Ode on Melancholy”, which are full of rich senses and thoughts of beauty and death.","He died of tuberculosis in Rome at the age of 25. His reputation grew enormously after his death."]},
+"Edna St. Vincent Millay":{d:"1892–1950",t:"American poet and playwright",b:["Edna St. Vincent Millay was born in Rockland, Maine, and became famous while still young for her poem “Renascence”. She later lived in Greenwich Village, New York, and became a symbol of the bold, free spirit of the 1920s.","“First Fig”, with its image of a candle burning at both ends, comes from her 1920 collection A Few Figs from Thistles.","She won the Pulitzer Prize for Poetry in 1923 and was admired for her skill with traditional forms, especially the sonnet."]},
+"T. S. Eliot":{d:"1888–1965",t:"American-born British poet and critic",b:["Thomas Stearns Eliot was born in St. Louis, Missouri, and settled in England in 1914, becoming a British citizen in 1927. He worked as a banker and later a publisher while writing poetry.","His poems, from “The Love Song of J. Alfred Prufrock” to The Waste Land (1922) and “The Hollow Men”, changed the sound of English poetry with their fragments, voices and sense of a broken modern world.","His later work, including Four Quartets, was more spiritual. He received the Nobel Prize in Literature in 1948."]},
+"Walt Whitman":{d:"1819–1892",t:"American poet, essayist and journalist",b:["Walt Whitman was born on Long Island, New York, and worked as a printer, teacher and journalist before publishing Leaves of Grass in 1855, a book he kept expanding and revising for the rest of his life.","He wrote in long, flowing free verse that celebrated democracy, the body, nature and the individual, as in “Song of Myself”.","During the American Civil War he volunteered in hospitals caring for wounded soldiers, an experience that shaped his later poems."]},
+"Samuel Taylor Coleridge":{d:"1772–1834",t:"English Romantic poet and critic",b:["Samuel Taylor Coleridge was born in Devon and, with William Wordsworth, helped launch English Romanticism through their joint book Lyrical Ballads in 1798.","He wrote “The Rime of the Ancient Mariner” and “Kubla Khan”, poems full of the strange and supernatural, as well as thoughtful prose on literature and philosophy.","His later life was marked by ill health and a struggle with opium, which he sometimes wrote about with painful honesty, as in “Dejection: An Ode”."]},
+"Edgar Allan Poe":{d:"1809–1849",t:"American poet, short-story writer and critic",b:["Edgar Allan Poe was born in Boston and raised in Richmond, Virginia. He became known for dark, atmospheric poems and tales, and “The Raven” made him famous in 1845.","He is also credited with helping to create the modern detective story and with shaping the horror tale. Many of his poems, including “Annabel Lee”, mourn the death of a beautiful young woman.","He died in Baltimore at the age of 40 in circumstances that are still debated, and “Annabel Lee” was published shortly after."]},
+"Andrew Marvell":{d:"1621–1678",t:"English metaphysical poet and politician",b:["Andrew Marvell was born in Yorkshire and educated at Cambridge. He later became a Member of Parliament for Hull and worked alongside John Milton in government service.","He is counted among the metaphysical poets, who used wit and surprising comparisons to argue about love, time and death. “To His Coy Mistress” is a famous example.","Most of his poems were only published after his death, in 1681."]},
+"Matthew Arnold":{d:"1822–1888",t:"English poet and cultural critic",b:["Matthew Arnold was born in Laleham, Middlesex, the son of the headmaster of Rugby School. He worked for most of his career as an inspector of schools.","His poems, such as “Dover Beach”, often reflect a feeling of lost certainty in an age of scientific and religious doubt. He was also an influential critic, and his book Culture and Anarchy argued for the value of education and culture.","He served as Oxford’s Professor of Poetry for ten years."]},
+"John Donne":{d:"1572–1631",t:"English metaphysical poet and preacher",b:["John Donne was born in London into a Catholic family at a time when Catholics were persecuted. He later joined the Church of England and, in 1621, became Dean of St Paul’s Cathedral.","As a young man he wrote witty, daring love poems such as “The Sun Rising”, and later deep religious poems and sermons. His style is full of surprising comparisons, known as conceits.","Little of his poetry was printed in his lifetime, but it was widely shared in manuscript and published after his death."]}
+};
+function openPoet(name,opener){
+  if($("#cp").classList.contains("open"))closeC();clearSel();
+  const info=POETS[name],ps=ALLP.filter(p=>(p.by||"").trim().toLowerCase()===name.trim().toLowerCase());
+  let h=0;for(const c of name)h=(h*31+c.charCodeAt(0))%360;
+  const wk="https://en.wikipedia.org/wiki/"+encodeURIComponent(((info&&info.w)||name).replace(/ /g,"_")),
+  src=info?`Biography summarised from <a href="${wk}" target="_blank" rel="noopener">Wikipedia</a> and other public sources.`:`<a href="https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(name)}" target="_blank" rel="noopener">Search Wikipedia for ${esc(name)}</a>`;
+  const ini=name.split(/\s+/).filter(w=>/^[A-Za-z]/.test(w)&&!/^(of|the|de|von)$/i.test(w)).map(w=>w[0].toUpperCase());const ini2=ini.length>2?ini[0]+ini[ini.length-1]:ini.join("");
+  $("#ppb").innerHTML=`<div class="av" style="background:hsl(${h} 32% 36%)" aria-hidden="true">${esc(ini2||"?")}</div>
+   <h2 id="ppN">${esc(name)}</h2>
+   <div class="ppm">${info?esc(info.t)+" · "+esc(info.d):"Poet"}</div>
+   <div class="pst"><div><b>${ps.length}</b><span>${ps.length===1?"poem":"poems"} on Verse</span></div>${info?`<div><b>${esc(info.d.split("–")[0])}</b><span>born</span></div>`:""}</div>
+   <div class="pbio">${info?info.b.map(x=>`<p>${esc(x)}</p>`).join(""):"<p>No biography has been added for this poet yet.</p>"}</div><p class="src">${src}</p>
+   <h3>Poems</h3>${ps.map(p=>{const fl=(p.pages[0]||"").split("\n").find(x=>x.trim())||"";return `<button class="pc" data-pid="${esc(p.id)}"><b>${esc(p.title)}${p.tags.includes("excerpt")?"<em>Excerpt</em>":""}</b><span>${esc(fl.slice(0,70))}${fl.length>70?"…":""}</span></button>`}).join("")}`;
+  PPO=opener||document.activeElement;$("#pp").hidden=false;$("#ppb").scrollTop=0;$("#ppx").focus()}
+function closePoet(){$("#pp").hidden=true;if(PPO&&PPO.isConnected)PPO.focus()}
+$("#ppx").onclick=closePoet;
+$("#ppb").onclick=e=>{const b=e.target.closest("[data-pid]");if(!b)return;const id=b.dataset.pid;$("#pp").hidden=true;goPoem(id)};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#pp").hidden){e.stopPropagation();closePoet()}},true);
+
+/* ---------- first-visit intro ---------- */
+function showIntro(){const w=$("#intro");w.hidden=false;$("#inGo").focus();$("#inGo").onclick=()=>{w.hidden=true;try{localStorage.setItem("verse_intro","1")}catch(e){}}}
+$("#hw").onclick=()=>{$("#bar").hidden=true;$("#mn").setAttribute("aria-expanded","false");const w=$("#how");w.hidden=false;$("#hwX").focus();$("#hwX").onclick=()=>{w.hidden=true;$("#hw").focus()}};
+(function(){let seen=null;try{seen=localStorage.getItem("verse_intro")}catch(e){}if(!seen&&CUR===null)showIntro()})();
+async function doSignOut(){
+  if(sb&&ISACC()){try{const ok=await pushNow();if(ok===false&&!confirm("Your latest changes have not reached your account yet (you may be offline). Sign out anyway and lose them?"))return;await sb.auth.signOut();localStorage.removeItem(KEY)}catch(e){}}
+  try{localStorage.removeItem("verse_cur");sessionStorage.removeItem("verse_welcomed")}catch(e){}location.reload()}
+function showWelcome(){
+  if(!ISACC())return;try{if(sessionStorage.getItem("verse_welcomed"))return;sessionStorage.setItem("verse_welcomed","1")}catch(e){}
+  const w=$("#wel"),nm=S.pref.name||"reader",lp=ALLP.find(p=>p.id===S.last),back=lp&&Object.keys(S.read||{}).length>0;
+  $("#welT").textContent=back?"Welcome back, "+nm:"Welcome to Verse, "+nm;
+  $("#welP").textContent=back?"You were reading “"+lp.title+"” by "+lp.by+".":"Your likes, shelves, notes and uploads are now saved to your account and follow you to any device.";
+  $("#welGo").textContent=back?"Continue reading":"Start reading";$("#welTop").hidden=!back;
+  w.hidden=false;$("#welGo").focus();
+  const close=()=>{w.hidden=true;feed.focus()};
+  $("#welGo").onclick=close;$("#welTop").onclick=()=>{feed.scrollTop=0;close()}}
+$("#acl").textContent=CUR==="guest"?"Sign in":"Account";
+(function(){const g=$("#gate");let us=[];try{us=JSON.parse(localStorage.getItem("verse_users")||"[]")}catch(e){}
+ $("#sSw").textContent=ISACC()?"Sign out":(CUR==="guest"?"Sign in":"Switch profile ("+CUR+")");
+ $("#sSw").onclick=doSignOut;
+ if(CUR!==null)return;g.hidden=false;
+ if(sb){$("#gAcc").hidden=false;$("#gLegacy").hidden=true;$("#gNote").textContent="Your account is private to you and syncs across your devices.";
+  const say=m=>$("#gSt").textContent=m,em=()=>$("#gE").value.trim(),pw=()=>$("#gW").value;
+  $("#gIn").onclick=async()=>{if(!em()||pw().length<8)return say("Enter your email and a password of 8+ characters.");say("Signing in…");
+   const {error}=await sb.auth.signInWithPassword({email:em(),password:pw()});if(error)say(error.message)};
+  $("#gUp").onclick=async()=>{if(!em()||pw().length<8)return say("Enter your email and a password of 8+ characters.");say("Creating account…");
+   const {data,error}=await sb.auth.signUp({email:em(),password:pw(),options:{emailRedirectTo:location.protocol.startsWith("http")?location.href.split("#")[0]:undefined}});
+   if(error)return say(error.message);if(!data.session)say("Check your email to confirm your account, then sign in.")};
+  $("#gMl").onclick=async()=>{if(!em())return say("Enter your email first.");
+   const {error}=await sb.auth.signInWithOtp({email:em(),options:{emailRedirectTo:location.protocol.startsWith("http")?location.href.split("#")[0]:undefined}});
+   say(error?error.message:"Login link sent. Open it on this device.")};
+ }
+ if(!sb){$("#gCfg").hidden=false;$("#gCfg").onclick=()=>{$("#gCfgBox").hidden=!$("#gCfgBox").hidden};
+  $("#gCs").onclick=()=>{const u=$("#gU").value.trim().replace(/\/+$/,""),k=$("#gK").value.trim();
+   if(!/^https:\/\/[\w-]+\.supabase\.co$/.test(u)||k.length<20)return toast("Check the URL and key. The key is the long anon public one.");
+   try{localStorage.setItem("verse_sbcfg",JSON.stringify({u,k}))}catch(e){return toast("Couldn't save on this browser.")}location.reload()}}
+ const pick=v=>{let ok=0;try{localStorage.setItem("verse_cur",v);ok=1}catch(e){}ok?location.reload():(g.hidden=true)};
+ $("#gL").innerHTML=us.map(n=>`<button data-u="${esc(n)}">Continue as ${esc(n)}</button>`).join("");
+ $("#gL").onclick=e=>{const b=e.target.closest("[data-u]");if(b)pick(b.dataset.u)};
+ $("#gG").onclick=()=>pick("guest");
+ $("#gM").onclick=()=>{const n=$("#gN").value.trim();
+  if(n.length<2||!/^[\w .-]+$/.test(n)||n.toLowerCase()==="guest")return toast("Use 2 to 20 letters, numbers or . - _ (not “guest”)");
+  if(!us.includes(n))us.push(n);try{localStorage.setItem("verse_users",JSON.stringify(us))}catch(e){}pick(n)}})();
+
+/* ---------- bottom tab bar ---------- */
+let TAB="home";
+function setTab(t){
+  TAB=t;if(t!=="home"){clearSel();if($("#cp").classList.contains("open"))closeC()}
+  $("#dsc").hidden=t!=="discover";$("#lib").hidden=t!=="library";$("#acp").hidden=t!=="account";$("#lst").hidden=true;
+  $$("#tabs [data-t]").forEach(b=>{if(b.dataset.t===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+  if(t==="discover")$("#dsc").scrollTop=0;if(t==="library")$("#lib").scrollTop=0;if(t==="account"){$("#acp").scrollTop=0;refreshAcc()}
+  $("#bar").hidden=true;$("#mn").setAttribute("aria-expanded","false")}
+$("#tabs").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;const t=b.dataset.t;
+  if(t==="home"&&TAB==="home"){
+    if(V.chip!=="all"||V.q){const k=cur[cI];V.chip="all";V.q="";$("#q").value="";render(k&&k.id)}
+    else feed.scrollTo({top:0,behavior:"smooth"});
+    return}
+  setTab(t)};
+$("#dsc").onclick=e=>{
+  const ls=e.target.closest("[data-list]");if(ls){openList(ls.dataset.list);return}
+  const g=e.target.closest("[data-go]");if(g){goPoem(g.dataset.go);return}
+  const pt=e.target.closest("[data-poet]");if(pt){openPoet(pt.dataset.poet,pt);return}
+  const b=e.target.closest("[data-q]");if(b){V.q=b.dataset.q;V.chip="all";$("#q").value=V.q;render();setTab("home");return}
+  if(e.target.closest("#rnd")){const r=ALLP[Math.floor(Math.random()*ALLP.length)];if(r)goPoem(r.id)}};
+$("#upL").onclick=()=>$("#ud").showModal();
+
+/* ---------- shareable poem cards ---------- */
+const CARD={p:null,o:[]};
+const SIZES={story:[1080,1920],post:[1080,1350],square:[1080,1080]};
+const PAL=[["#4d2f32","#f3e6df"],["#733c4a","#f8e9ed"],["#253d40","#e3eeee"],["#50604f","#f4f7f3"],["#14171a","#e6e6e6"],["#7a4a20","#fcf0de"]];
+const FAM='Georgia,"Times New Roman",serif';
+const nz=s=>s.split("\n").filter(x=>x.trim()).length;
+const cleanTxt=t=>t.replace(/^Full poem:.*$/gmi,"").trim();
+function openShare(p,txt){
+  CARD.p=p;const all=cleanTxt(p.pages.join("\n\n")),st=all.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+  const pg=Math.min(S.pg[p.id]||0,p.pages.length-1),o=[];
+  const add=(l,t)=>{t=(t||"").trim();if(t&&nz(t)<=14&&!o.some(x=>x.t===t))o.push({l,t})};
+  if(txt)add("The line you picked",txt);
+  add("This page",cleanTxt(p.pages[pg]));
+  st.forEach((s,i)=>add("Stanza "+(i+1)+": "+s.split("\n")[0].slice(0,34),s));
+  add("Whole poem",all);
+  if(!o.length)o.push({l:"Opening lines",t:all.split("\n").filter(x=>x.trim()).slice(0,8).join("\n")});
+  CARD.o=o;$("#cdSel").innerHTML=o.map((x,i)=>`<option value="${i}">${esc(x.l)}</option>`).join("");
+  $("#cdTxt").value=o[0].t;$("#cdlg").showModal();drawCard()}
+function drawCard(){
+  const p=CARD.p;if(!p)return;
+  const cv=$("#cdCv"),sz=SIZES[$("#cdSize").value]||SIZES.story,W=sz[0],H=sz[1];cv.width=W;cv.height=H;
+  const x=cv.getContext("2d"),ls="letterSpacing" in x;
+  const look=$("#cdLook").value,pal=PAL[hue(p)]||PAL[0];let fg=pal[1];
+  if(look==="paper"){x.fillStyle="#fbfbf8";fg="#1a1a1a"}
+  else if(look==="ink"){x.fillStyle="#0e0e0f";fg="#dcdcdc"}
+  else if(look==="dusk"){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,pal[0]);g.addColorStop(1,"#0b0b0f");x.fillStyle=g}
+  else x.fillStyle=pal[0];
+  x.fillRect(0,0,W,H);
+  const tall=H>1500,mx=110,maxW=W-mx*2,top=tall?280:170,bot=tall?400:300,areaH=H-top-bot;
+  const lines=$("#cdTxt").value.replace(/\r/g,"").split("\n").map(s=>s.trim());
+  while(lines.length&&!lines[0])lines.shift();while(lines.length&&!lines[lines.length-1])lines.pop();
+  const lay=f=>{x.font=f+"px "+FAM;const out=[];lines.forEach(l=>{if(!l){out.push(null);return}let c="";l.split(/\s+/).forEach(w=>{const t=c?c+" "+w:w;if(x.measureText(t).width>maxW&&c){out.push(c);c=w}else c=t});out.push(c)});return out};
+  const hh=(b,f)=>b.reduce((a,l)=>a+(l===null?f*.75:f*1.5),0);
+  const wide=()=>Math.max(0,...b.filter(Boolean).map(l=>x.measureText(l).width));let fs=76,b=lay(fs);while(fs>26&&(hh(b,fs)>areaH||wide()>maxW+1)){fs-=2;b=lay(fs)}
+  x.fillStyle=fg;x.textAlign="center";x.textBaseline="alphabetic";x.font=fs+"px "+FAM;
+  let y=top+(areaH-hh(b,fs))/2+fs*1.05;
+  b.forEach(l=>{if(l===null){y+=fs*.75;return}x.fillText(l,W/2,y);y+=fs*1.5});
+  x.globalAlpha=.7;x.font="600 34px "+FAM;if(ls)x.letterSpacing="14px";x.fillText("VERSE",W/2+(ls?7:0),top-70);if(ls)x.letterSpacing="0px";
+  const ay=H-bot+30;x.globalAlpha=.45;x.fillRect(W/2-40,ay,80,3);
+  x.globalAlpha=.95;const title=p.title.replace(/\s*\(excerpt\)$/i,"");let ts=44;x.font="italic "+ts+"px "+FAM;
+  while(x.measureText(title).width>maxW&&ts>24){ts-=2;x.font="italic "+ts+"px "+FAM}
+  x.fillText(title,W/2,ay+80);
+  if(p.by){x.globalAlpha=.75;x.font="600 30px "+FAM;if(ls)x.letterSpacing="5px";x.fillText(p.by.toUpperCase(),W/2,ay+135);if(ls)x.letterSpacing="0px"}
+  x.globalAlpha=1}
+["#cdLook","#cdSize"].forEach(s=>$(s).onchange=drawCard);
+$("#cdSel").onchange=e=>{const o=CARD.o[+e.target.value];if(o){$("#cdTxt").value=o.t;drawCard()}};
+let cdT;$("#cdTxt").oninput=()=>{cancelAnimationFrame(cdT);cdT=requestAnimationFrame(drawCard)};
+$("#cdClose").onclick=()=>$("#cdlg").close();
+const cardName=()=>"verse-"+((CARD.p?CARD.p.title:"poem").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"poem")+".png";
+const cardBlob=()=>new Promise(r=>$("#cdCv").toBlob(r,"image/png"));
+$("#cdSave").onclick=async()=>{const bl=await cardBlob();if(!bl)return toast("Couldn’t make the picture");
+  const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=cardName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Picture saved")};
+$("#cdShare").onclick=async()=>{const bl=await cardBlob();if(!bl)return toast("Couldn’t make the picture");
+  const f=new File([bl],cardName(),{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:CARD.p.title})}catch(e){}}
+  else{await $("#cdSave").onclick();toast("Saved. Open WhatsApp or Instagram and pick it from your gallery")}};
+$("#cdCopy").onclick=()=>{const p=CARD.p,t=$("#cdTxt").value.trim()+"\n\n— "+(p.by?p.by+", ":"")+p.title;
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Text copied")).catch(()=>toast("Couldn’t copy"))};
+$("#lps").onclick=()=>{if(!SL)return;const p=cur[+SL.closest(".slide").dataset.i],t=SL.textContent.trim();clearSel();if(p)openShare(p,t)};
+
+/* ---------- Discover lists (poets, all poems, moods) ---------- */
+let LK="poets";
+const LT={poets:"Poets",poems:"All poems",moods:"Moods and themes"};
+function openList(k){LK=k;$("#lstT").textContent=LT[k];$("#lstQ").value="";$("#lstQ").placeholder=k==="poets"?"Find a poet":k==="poems"?"Find a poem":"Find a mood";drawList();$("#lst").hidden=false;$("#lstB").parentElement.scrollTop=0;$("#lstx").focus()}
+function drawList(){
+  const q=$("#lstQ").value.trim().toLowerCase();let h="";
+  if(LK==="poets"){const m={};ALLP.forEach(p=>{if(p.by)m[p.by]=(m[p.by]||0)+1});
+    h=Object.keys(m).filter(n=>!q||n.toLowerCase().includes(q)).sort((a,b)=>a.localeCompare(b)).map(n=>{const i=POETS[n];return `<button class="pc" data-poet="${esc(n)}"><b>${esc(n)}</b><span>${i?esc(i.d)+" · ":""}${m[n]} ${m[n]===1?"poem":"poems"}</span></button>`}).join("")}
+  else if(LK==="poems"){h=ALLP.filter(p=>!q||(p.title+" "+(p.by||"")).toLowerCase().includes(q)).sort((a,b)=>a.title.localeCompare(b.title)).map(p=>`<button class="pc" data-go="${esc(p.id)}"><b>${esc(p.title)}${p.tags.includes("excerpt")?"<em>Excerpt</em>":""}</b><span>${esc(p.by||"Anonymous")}</span></button>`).join("")}
+  else{const c={};ALLP.forEach(p=>p.tags.forEach(t=>{if(t!=="excerpt"&&t!=="short")c[t]=(c[t]||0)+1}));
+    h='<div class="bt">'+Object.keys(c).filter(t=>!q||t.includes(q)).sort((a,b)=>c[b]-c[a]||a.localeCompare(b)).map(t=>`<button data-q="${esc(t)}">${esc(t)} <small>${c[t]}</small></button>`).join("")+"</div>"}
+  $("#lstB").innerHTML=h||'<p class="note">Nothing found.</p>'}
+$("#lstQ").oninput=drawList;$("#lstx").onclick=()=>{$("#lst").hidden=true};
+$("#lstB").onclick=e=>{
+  const g=e.target.closest("[data-go]");if(g){goPoem(g.dataset.go);return}
+  const pt=e.target.closest("[data-poet]");if(pt){openPoet(pt.dataset.poet,pt);return}
+  const b=e.target.closest("[data-q]");if(b){V.q=b.dataset.q;V.chip="all";$("#q").value=V.q;render();setTab("home")}};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#lst").hidden&&$("#pp").hidden)$("#lst").hidden=true});
+
+/* ---------- account page ---------- */
+const syncText=()=>dirty?"Saving your changes…":lastSync?"All changes saved ✓ at "+new Date(lastSync).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"Connecting…";
+function accSy(){const e=document.getElementById("acSy"),a=document.getElementById("acp");if(e&&a&&!a.hidden&&ISACC())e.textContent=syncText()}
+let acT;function acSay(m,ok){const e=$("#acMsg");e.textContent=m;e.className="sub ctr"+(ok?" ok":"");clearTimeout(acT);acT=setTimeout(()=>{e.textContent="";e.className="sub ctr"},3500)}
+async function refreshAcc(){
+  const acc=ISACC(),gst=CUR==="guest",nm=S.pref.name||(acc?"Reader":gst?"Guest":String(CUR||"Guest"));
+  let h=0;for(const c of nm)h=(h*31+c.charCodeAt(0))%360;
+  $("#acAv").style.background=`hsl(${h} 32% 36%)`;$("#acAv").textContent=(nm[0]||"?").toUpperCase();$("#acName").textContent=nm;
+  $("#acSt").innerHTML=[[Object.keys(S.likes).length,"liked"],[Object.keys(S.read).length,"read"],[S.mine.length,"uploads"],[Object.keys(S.cols).length,"shelves"]].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join("");
+  $("#acNmBox").hidden=gst;$("#acIn").value=S.pref.name||"";
+  $("#acOut").textContent=acc?"Sign out":gst?"Sign in or create an account":"Switch profile";
+  $("#acDel").hidden=!acc;
+  $("#acSy").textContent=acc?syncText():gst?"Guest activity is cleared when you close the tab.":"Saved on this device only.";
+  $("#acWho").textContent=acc?"Signed in":gst?"Browsing as a guest":"Local profile";
+  if(acc&&sb){try{const {data:{session}}=await sb.auth.getSession();if(session)$("#acWho").textContent="Signed in as "+session.user.email}catch(e){}}}
+function saveName(){const v=$("#acIn").value.trim().replace(/\s+/g," ");if(v.length<2)return acSay("Please use at least 2 characters.");
+  S.pref.name=v.slice(0,30);$("#acIn").value=S.pref.name;if(save()){$("#acName").textContent=S.pref.name;$("#acAv").textContent=S.pref.name[0].toUpperCase();acSay("Name saved ✓",1)}}
+$("#acSv").onclick=saveName;$("#acIn").addEventListener("keydown",e=>{if(e.key==="Enter")saveName()});
+$("#aa2").onclick=()=>$("#aa").click();$("#upA").onclick=()=>$("#ud").showModal();$("#hwA").onclick=()=>$("#hw").click();
+$("#acOut").onclick=()=>{if(ISACC()&&!confirm("Sign out of Verse on this device?"))return;doSignOut()};
+$("#acDel").onclick=async()=>{
+  if(!confirm("Delete ALL your saved likes, shelves, uploads and your public comments? This can’t be undone."))return;
+  const uid=CUR.slice(3);let bad=false;
+  try{for(const t of["comment_likes","comments","verse_state"]){const r=await sb.from(t).delete().eq("user_id",uid);if(r.error&&!missing(r.error))bad=true}}catch(e){bad=true}
+  if(bad)return toast("Couldn’t delete everything. Check your connection and try again.");
+  try{localStorage.removeItem(KEY)}catch(e){}pulled=false;dirty=false;await doSignOut()};
+
+/* ---------- tap outside to close ---------- */
+$$("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target!==d)return;const r=d.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){d.id==="shd"?$("#shC").click():d.close()}}));
+$(".hd").addEventListener("click",()=>{if($("#cp").classList.contains("open"))closeC()});
+document.addEventListener("click",e=>{if(!$("#cp").classList.contains("open"))return;if(e.composedPath().some(n=>n.nodeType===1&&(n.id==="cp"||n.id==="lp"||n.tagName==="DIALOG"||n.hasAttribute("data-a"))))return;closeC()});
+window.addEventListener("online",()=>{if(!sb||!ISACC())return;if(!pulled)syncInit();else if(dirty)pushNow()});
+</script>
+</body>
+</html>
